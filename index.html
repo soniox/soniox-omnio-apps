@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Soniox Omnio Showcase</title>
+    <!-- The Soniox "S", as on soniox.com. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <style>
+      /* Here, not in the bundle's CSS: black and the loader from the first paint on. */
+      html,
+      body {
+        background: #000;
+      }
+      /* The loader: the Soniox wordmark in white, in the middle of the app's area
+         (above the bar). web/main.tsx shows the same while an app's code loads. */
+      .sx-loader {
+        position: fixed;
+        inset: 0 0 auto;
+        height: var(--sx-app-h, calc(100dvh - 64px));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+      .sx-loader img {
+        width: 200px;
+        height: auto;
+        opacity: 0;
+        /* Not at once: a fast load shows no flash of it. */
+        animation:
+          sx-loader-in 0.4s ease-out 0.15s forwards,
+          sx-loader-pulse 1.6s ease-in-out 0.55s infinite;
+      }
+      @keyframes sx-loader-in {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes sx-loader-pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sx-loader img {
+          animation: sx-loader-in 0.4s ease-out 0.15s forwards;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- React replaces the loader once the page knows what to show. -->
+    <div id="root">
+      <div class="sx-loader" role="status" aria-label="Loading">
+        <img src="/shared/assets/soniox-wordmark-white.svg" alt="" />
+      </div>
+    </div>
+    <script type="module" src="/web/main.tsx"></script>
+  </body>
+</html>

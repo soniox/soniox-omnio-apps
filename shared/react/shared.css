@@ -1,0 +1,1646 @@
+/* Shared look: tokens for every app, the bar at the bottom of every page, and the DebugPanel.
+   Brand colors from https://soniox.com/brand; neutrals from the build kit. */
+:root {
+  --sx-blue: #1881ff;
+  --sx-black: #000000;
+  --sx-white: #ffffff;
+  --sx-canvas: #f7f8fa;
+  --sx-panel: #ffffff;
+  --sx-text: #16181c;
+  --sx-muted: #515862;
+  --sx-border: #d9dee5;
+  --sx-selected: #eaf4ff;
+  --sx-danger: #b3261e;
+  --sx-danger-tint: #fdf0ef;
+  --sx-radius: 12px;
+  --sx-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sx-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The showcase's bar at the bottom of every page, and the height an app has above it.
+     An app that fills the window uses var(--sx-app-h) instead of 100vh. */
+  --sx-bar-h: 64px;
+  --sx-app-h: calc(100dvh - var(--sx-bar-h));
+  /* An app icon's corner radius over its size (14px on 62px, as on soniox.com). */
+  --sx-icon-corner: calc(14 / 62);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* No rubber-band at the page's edges (macOS, iOS): it would show the canvas
+   behind the app. Where the canvas shows anyway, it is black like the bar. */
+html {
+  background: var(--sx-black);
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  /* The bar is fixed at the bottom: a page that scrolls ends above it. */
+  padding-bottom: var(--sx-bar-h);
+  /* Black, like the bar: an app paints its own background over it. */
+  background: var(--sx-black);
+  color: var(--sx-text);
+  font: 16px/24px var(--sx-font);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sx-blue);
+  outline-offset: 2px;
+}
+
+/* ── The bar at the bottom of every page: Soniox, what this is, the app's hints and
+   controls, home and the app picker. Black, full width, never over the app. ── */
+.sx-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: var(--sx-bar-h);
+  padding: 0 16px 0 28px;
+  background: var(--sx-black);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  color: var(--sx-white);
+  font: 15px/20px var(--sx-font);
+}
+.sx-bar-logo {
+  display: flex;
+  flex: none;
+}
+.sx-bar-logo img {
+  display: block;
+  height: 20px;
+  width: auto;
+}
+.sx-bar-note {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: rgb(255 255 255 / 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sx-bar-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.5);
+  text-underline-offset: 5px;
+}
+.sx-bar-note a:hover {
+  text-decoration-color: var(--sx-white);
+}
+/* Filled by AppHeader through a portal: the app's hints, then its controls.
+   The hints keep some room; the note gives way first. */
+.sx-bar-slot {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.sx-bar-slot .sx-hints:has(.sx-hint) {
+  min-width: 200px;
+}
+.sx-bar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 14px;
+}
+/* The apps' own controls, as they look on the black bar. */
+.sx-bar .sx-bar-actions :is(button, select) {
+  min-height: 36px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--sx-white);
+  font-size: 14px;
+}
+.sx-bar .sx-bar-actions select {
+  width: auto;
+  max-width: 180px;
+  padding: 0 12px;
+  color-scheme: dark;
+}
+.sx-bar .sx-bar-actions :is(button, select):hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.16);
+}
+.sx-bar .sx-bar-actions :is(span, label) {
+  color: rgb(255 255 255 / 0.75);
+}
+.sx-bar-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.sx-bar-home {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--sx-white);
+}
+.sx-bar-home:hover,
+.sx-bar-home[aria-current="page"] {
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.16);
+}
+.sx-bar-home svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The app picker: the current app, opening a list of all of them above the bar. */
+.sx-picker {
+  position: relative;
+}
+.sx-picker-button {
+  /* The app icon's size (the icon inside takes it), and the room between its
+     edge and the button's outer edge, at the left, top and bottom. */
+  --picker-icon: 30px;
+  --picker-inset: 5px;
+  --icon-size: var(--picker-icon);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 280px;
+  height: calc(var(--picker-icon) + 2 * var(--picker-inset));
+  padding: 0 14px 0 calc(var(--picker-inset) - 1px); /* less the border */
+  border: 1px solid rgb(255 255 255 / 0.18);
+  /* Left: the icon's corner, outlined at the inset, so the two curves run
+     concentric. Right: a pill's half circle, as exactly half the height (999px
+     would make the browser shrink every corner to fit, the left ones too). */
+  border-radius: calc(var(--picker-icon) * var(--sx-icon-corner) + var(--picker-inset)) calc(var(--picker-icon) / 2 + var(--picker-inset))
+    calc(var(--picker-icon) / 2 + var(--picker-inset)) calc(var(--picker-icon) * var(--sx-icon-corner) + var(--picker-inset));
+  background: rgb(255 255 255 / 0.08);
+  color: var(--sx-white);
+  font-weight: 500;
+  cursor: pointer;
+}
+.sx-picker-button:hover,
+.sx-picker-button[aria-expanded="true"] {
+  border-color: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.16);
+}
+.sx-picker-button > span:not(.sx-app-icon) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sx-picker-button > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  transition: transform 150ms ease;
+}
+.sx-picker-button[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+/* Behind the open list: the app, dimmed. The bar stays as it is. */
+.sx-picker-overlay {
+  position: fixed;
+  inset: 0 0 var(--sx-bar-h);
+  background: rgb(0 0 0 / 0.55);
+  animation: sx-fade-in 180ms ease-out;
+}
+/* Opening, the list rises out of the picker and fades in; closing, the reverse, quicker
+   (140ms: CLOSE_MS in web/bar.tsx keeps it on the page that long). */
+.sx-picker-menu {
+  transform-origin: bottom right;
+  animation: sx-picker-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sx-picker-overlay.is-leaving {
+  animation: sx-fade-out 140ms ease-in forwards;
+}
+.sx-picker-menu.is-leaving {
+  animation: sx-picker-out 140ms ease-in forwards;
+  pointer-events: none;
+}
+@keyframes sx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sx-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sx-picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@keyframes sx-picker-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-picker-overlay,
+  .sx-picker-menu {
+    animation-name: sx-fade-in;
+  }
+  .sx-picker-overlay.is-leaving,
+  .sx-picker-menu.is-leaving {
+    animation-name: sx-fade-out;
+  }
+}
+.sx-picker-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--sx-bar-h) - 24px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 18px;
+  background: #111214;
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.45);
+  list-style: none;
+}
+.sx-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--sx-white);
+  text-decoration: none;
+}
+a.sx-picker-item:hover,
+a.sx-picker-item:focus-visible,
+.sx-picker-item[aria-current="page"] {
+  background: rgb(255 255 255 / 0.1);
+}
+.sx-picker-item[aria-disabled="true"] {
+  opacity: 0.4;
+}
+.sx-picker-item > span:not(.sx-app-icon) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sx-picker-item strong {
+  font-weight: 500;
+}
+.sx-picker-item small {
+  color: rgb(255 255 255 / 0.55);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The hints ask for no width of their own, and the note gives way to the app's controls. */
+.sx-hints {
+  contain: inline-size;
+}
+@media (min-width: 1101px) {
+  .sx-bar-slot:has(.sx-bar-actions) {
+    min-width: max-content;
+  }
+}
+@media (max-width: 1100px) {
+  .sx-bar-note {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .sx-bar {
+    gap: 12px;
+    padding: 0 10px 0 16px;
+  }
+  .sx-bar-slot .sx-hints {
+    display: none;
+  }
+  .sx-picker-button {
+    max-width: 180px;
+  }
+  /* The list spans the window, not the space left of the picker (other buttons sit
+     right of it): above the bar, 12px in from both sides. */
+  .sx-picker-menu {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--sx-bar-h) + 8px);
+    width: auto;
+    max-height: calc(100dvh - var(--sx-bar-h) - 20px);
+  }
+}
+/* Too narrow for the app's name beside the other buttons: its icon stands for it. */
+@media (max-width: 480px) {
+  .sx-picker-button > span:not(.sx-app-icon) {
+    display: none;
+  }
+}
+
+/* ── Hints: what a first-time visitor could say or do, in the bar. Labels, not buttons. ── */
+.sx-hints {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.sx-hints-row {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sx-hints-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+.sx-hint {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.9);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: sx-hint-in 400ms ease-out;
+}
+.sx-hints-measure .sx-hint {
+  flex: none;
+  animation: none;
+}
+@keyframes sx-hint-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-hint {
+    animation: none;
+  }
+}
+
+/* ── Buttons shared by apps ── */
+.sx-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--sx-border);
+  border-radius: 8px;
+  background: var(--sx-white);
+  color: var(--sx-text);
+  cursor: pointer;
+}
+.sx-button:hover:not(:disabled) {
+  border-color: var(--sx-text);
+}
+.sx-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sx-button-primary {
+  background: var(--sx-black);
+  border-color: var(--sx-black);
+  color: var(--sx-white);
+}
+
+/* ── DebugPanel: black like the launcher and the bar, its entries plain text rather than boxes ── */
+:root {
+  --sx-debug-w: min(460px, 100%);
+}
+.sx-debug-toggle {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--sx-bar-h) + 96px);
+  z-index: 1001;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  background: #1f1f1f;
+  color: var(--sx-white);
+  font: 500 15px/20px var(--sx-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sx-debug-toggle > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.sx-debug-toggle[aria-expanded="true"] {
+  right: var(--sx-debug-w);
+}
+/* In the bottom bar, right of the app picker, like the bar's other buttons. */
+.sx-bar-debug {
+  display: contents;
+}
+.sx-debug-toggle.is-in-bar {
+  position: static;
+  border-right: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+}
+.sx-debug-toggle:is(:hover, [aria-expanded="true"]) {
+  border-color: rgb(255 255 255 / 0.4);
+}
+.sx-debug-toggle.is-in-bar:is(:hover, [aria-expanded="true"]) {
+  background: rgb(255 255 255 / 0.16);
+}
+@media (max-width: 720px) {
+  .sx-debug-toggle.is-in-bar {
+    padding: 0 11px;
+  }
+  .is-in-bar > .sx-debug-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.sx-debug-badge {
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--sx-danger);
+  color: var(--sx-white);
+  font-size: 12px;
+}
+
+.sx-debug {
+  --muted: rgb(255 255 255 / 0.6);
+  --line: rgb(255 255 255 / 0.1);
+  --fill: rgb(255 255 255 / 0.1);
+  --red: #ff8278;
+  --light-blue: #62a9ff;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: var(--sx-bar-h);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: var(--sx-debug-w);
+  border-left: 1px solid var(--line);
+  background: var(--sx-black);
+  color: var(--sx-white);
+  color-scheme: dark;
+  font: 14px/20px var(--sx-font);
+}
+@media (min-width: 900px) {
+  body.sx-debug-open {
+    padding-right: var(--sx-debug-w);
+  }
+}
+.sx-debug-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 0;
+}
+.sx-debug-head h2 {
+  margin: 0;
+  color: inherit;
+  font: 500 22px/28px var(--sx-font);
+  letter-spacing: -0.02em;
+}
+.sx-debug-chip {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 12px;
+}
+.sx-debug-chip-live {
+  background: var(--sx-blue);
+  color: var(--sx-black);
+}
+.sx-debug-chip-failed,
+.sx-debug-chip-dropped {
+  background: rgb(255 130 120 / 0.18);
+  color: var(--red);
+}
+.sx-debug-id {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 20px 0;
+  color: var(--muted);
+  font: 12px/18px var(--sx-mono);
+}
+.sx-debug-id :is(dl, dd) {
+  margin: 0;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+/* A tooltip that shows at once. */
+.sx-debug-tip {
+  position: relative;
+}
+.sx-debug-tip:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 4;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #26282b;
+  color: var(--sx-white);
+  font: 12px/18px var(--sx-font);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+/* The edge that drags to resize the panel. */
+.sx-debug-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  z-index: 5;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.sx-debug-edge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+}
+.sx-debug-edge:is(:hover, :active, :focus-visible)::after {
+  background: var(--sx-blue);
+}
+.sx-debug-edge:focus-visible {
+  outline: none;
+}
+.sx-debug-errors {
+  flex: none;
+  max-height: 25%;
+  margin: 12px 20px 0;
+  padding: 0;
+  overflow-y: auto;
+  color: var(--red);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.sx-debug-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sx-debug-icon:hover:not(:disabled) {
+  background: var(--fill);
+  color: var(--sx-white);
+}
+.sx-debug-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sx-debug-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.sx-debug-tabs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  padding: 12px 12px 0;
+}
+.sx-debug-tabs button {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: 13px/18px var(--sx-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sx-debug-tabs button:last-child {
+  margin-left: auto;
+}
+.sx-debug-tabs button svg {
+  width: 16px;
+  height: 16px;
+}
+.sx-debug-tabs button:hover {
+  color: var(--sx-white);
+}
+.sx-debug-tabs button[aria-selected="true"] {
+  background: rgb(255 255 255 / 0.16);
+  color: var(--sx-white);
+}
+.sx-debug :focus-visible {
+  outline-offset: -2px;
+}
+.sx-debug input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--sx-blue);
+}
+
+/* A log's filter (or the timeline's zoom), and what can be copied or saved of it. */
+.sx-debug-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px 4px;
+}
+:is(.sx-debug-exports, .sx-debug-zoom) {
+  display: flex;
+}
+.sx-debug-zoom {
+  margin-left: -6px;
+}
+.sx-debug-exports {
+  margin-right: -6px;
+}
+.sx-debug-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--light-blue);
+  font: 13px/18px var(--sx-font);
+  cursor: pointer;
+}
+.sx-debug-back:hover {
+  color: var(--sx-white);
+}
+.sx-debug-back svg {
+  width: 15px;
+  height: 15px;
+}
+/* The state the messages are narrowed down to. */
+.sx-debug-about {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(24 129 255 / 0.38);
+  color: var(--sx-white);
+  font: 13px/18px var(--sx-font);
+  cursor: pointer;
+}
+.sx-debug-about svg {
+  width: 14px;
+  height: 14px;
+}
+.sx-debug-zoom .sx-debug-about {
+  margin-left: 8px;
+}
+.sx-debug-filter {
+  position: relative;
+}
+.sx-debug-filter > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 13px/18px var(--sx-font);
+  cursor: pointer;
+}
+.sx-debug-filter > button:is(:hover, [aria-expanded="true"]) {
+  color: var(--sx-white);
+}
+.sx-debug-filter > button svg {
+  width: 15px;
+  height: 15px;
+}
+.sx-debug-filter-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -8px;
+  z-index: 3;
+  width: max-content;
+  min-width: 220px;
+  max-height: 60vh;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 14px;
+  background: #111214;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.6);
+}
+.sx-debug-filter-menu label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: var(--sx-white);
+  font: 13px/18px var(--sx-font);
+  cursor: pointer;
+}
+.sx-debug-filter-menu label:hover {
+  background: var(--fill);
+}
+.sx-debug-filter-menu label span {
+  flex: 1;
+}
+.sx-debug-filter-menu small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sx-debug-filter-menu > div {
+  display: flex;
+}
+.sx-debug-filter-menu button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sx-debug-filter-menu button {
+  flex: 1;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: 13px/18px var(--sx-font);
+  text-align: left;
+  cursor: pointer;
+}
+.sx-debug-filter-menu button:hover:not(:disabled) {
+  color: var(--sx-white);
+}
+.sx-debug-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 20px 24px;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  scrollbar-width: thin;
+}
+.sx-debug-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* The entries of a log. What the user and the app send is blue and to the right; what
+   comes back is plain and to the left. */
+.sx-debug-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.sx-debug-list > li {
+  position: relative;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+.sx-debug-list > .is-in {
+  margin-right: 9%;
+}
+.sx-debug-list > .is-in:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+.sx-debug-list > .is-out {
+  margin-left: 9%;
+  background: rgb(24 129 255 / 0.28);
+}
+.sx-debug-list > .is-out:hover {
+  background: rgb(24 129 255 / 0.38);
+}
+.sx-debug-list > .is-mid {
+  align-self: center;
+}
+.sx-debug-list > :is(.sx-debug-user, .sx-debug-agent, .sx-debug-hearing, .sx-debug-error) {
+  margin-block: 5px;
+  padding-block: 7px;
+}
+.sx-debug-list > :is(.sx-debug-user, .sx-debug-hearing) {
+  align-self: flex-end;
+  max-width: 91%;
+}
+.sx-debug-raw > li.is-focused {
+  outline: 2px solid var(--sx-white);
+  outline-offset: -2px;
+}
+.sx-debug-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.sx-debug-meta > span {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.sx-debug-meta > time {
+  flex: none;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.sx-debug-body {
+  color: var(--sx-white);
+  font-size: 15px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.sx-debug-error :is(.sx-debug-meta > span, .sx-debug-body) {
+  color: var(--red);
+}
+.sx-debug-nonfinal {
+  color: var(--muted);
+}
+/* The links of an entry: they show over its end while it is pointed at or has the focus. */
+.sx-debug-links {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 1;
+  display: flex;
+  gap: 12px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: #26282b;
+  font: 12px/18px var(--sx-font);
+  opacity: 0;
+  pointer-events: none;
+}
+li:is(:hover, :focus-within) > .sx-debug-links {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .sx-debug-links {
+    position: static;
+    margin-top: 2px;
+    padding: 0;
+    background: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* Without a pointer to point with, a one-line entry shows them once it is open. */
+  .sx-debug-fold:not([open]) + .sx-debug-links {
+    display: none;
+  }
+}
+.sx-debug-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sx-white);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sx-debug-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sx-debug-link svg {
+  width: 12px;
+  height: 12px;
+}
+/* An entry of one line, which opens to its payload. */
+.sx-debug-fold summary {
+  cursor: pointer;
+  list-style: none;
+}
+.sx-debug-fold summary::-webkit-details-marker {
+  display: none;
+}
+.sx-debug-fold summary > span {
+  flex: 0 1 auto;
+  max-width: 75%;
+  color: rgb(255 255 255 / 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sx-debug-fold summary > code {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11px/18px var(--sx-mono);
+}
+.sx-debug-fold[open] summary > code {
+  visibility: hidden;
+}
+.sx-debug-fold > div > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sx-debug :is(.sx-debug-fold, .sx-debug-body) pre {
+  margin: 4px 0;
+  color: rgb(255 255 255 / 0.85);
+  font: 12px/17px var(--sx-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sx-debug-raw i {
+  margin-right: 4px;
+  font-style: normal;
+}
+.sx-debug-raw > .is-out i {
+  color: var(--light-blue);
+}
+
+/* A group's rail beside the messages, and what folds it. */
+.sx-debug-raw {
+  padding-left: calc(var(--columns) * 14px);
+}
+.sx-debug-raw > li {
+  --inset: 0px;
+  margin-left: var(--inset);
+}
+.sx-debug-raw > li.is-in {
+  margin-right: 36px;
+}
+.sx-debug-raw > li.is-out {
+  --inset: 36px;
+  margin-left: var(--inset);
+}
+.sx-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--column) - var(--columns)) * 14px - var(--inset));
+  width: 14px;
+  pointer-events: none;
+}
+/* The line, through the gap between messages too, and the dot at the first text line's middle. */
+.sx-rail::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 6px;
+  width: 2px;
+  height: 0;
+  background: var(--color);
+  opacity: 0.6;
+}
+.sx-rail.is-up::before {
+  top: -2px;
+  height: 15px;
+}
+.sx-rail.is-down::before {
+  bottom: 0;
+  height: auto;
+}
+.sx-rail.is-dot::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color);
+}
+.sx-rail button {
+  position: absolute;
+  top: 5px;
+  left: -1px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color);
+  color: var(--sx-black);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sx-rail button:hover {
+  filter: brightness(1.2);
+}
+.sx-rail button svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.sx-debug-raw small {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--sx-white);
+  font-size: 11px;
+}
+.sx-debug-raw-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The Timeline tab: two lanes down one time axis. */
+/* The Audio tab: the user's and Omnio's waveforms, the timeline's moments marked on them. */
+.sx-debug-audio {
+  --wave-user: var(--light-blue);
+  --wave-agent: rgb(255 255 255 / 0.8);
+  --wave-line: var(--line);
+  --wave-muted: var(--muted);
+  --mark-interruption: #ffc46b;
+  --mark-cancelled: #ffc46b;
+  --mark-error: var(--red);
+  --mark-user: var(--light-blue);
+  --mark-agent: rgb(255 255 255 / 0.6);
+  --mark-tool: #b79cff;
+  --mark-event: #7fd6b0;
+  --mark-status: var(--muted);
+  --wave-playhead: #ffe066;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sx-debug-audio-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sx-debug-audio-key {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sx-debug-audio-key[aria-pressed="false"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.sx-debug-audio-key::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.sx-debug-audio-key.is-user::before {
+  background: var(--wave-user);
+}
+.sx-debug-audio-key.is-agent::before {
+  background: var(--wave-agent);
+}
+.sx-debug-audio-window {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.sx-debug-audio-canvas {
+  display: block;
+  width: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.sx-debug-audio-scrub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sx-debug-audio-live {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.sx-debug-audio-live[aria-pressed="true"] {
+  border-color: var(--light-blue);
+  color: var(--light-blue);
+}
+.sx-debug-audio-scrub input {
+  flex: 1;
+  accent-color: var(--light-blue);
+}
+
+.sx-lanes {
+  --gutter: 40px;
+  margin: 0 -8px;
+  font-size: 12px;
+}
+.sx-lanes-head {
+  position: sticky;
+  top: -8px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px 0 8px var(--gutter);
+  background: var(--sx-black);
+  color: var(--muted);
+}
+.sx-lanes-body {
+  position: relative;
+  margin-top: 6px;
+}
+.sx-lanes-tick {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  color: rgb(255 255 255 / 0.45);
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+/* A state update: a line across both lanes, up to its label, behind what is said. */
+.sx-lanes-state {
+  position: absolute;
+  right: calc(((100% - var(--gutter)) / 2 - 6px) * 0.47 - 1px);
+  left: var(--gutter);
+  height: 7px;
+  margin-top: -3px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(rgb(98 169 255 / 0.45) 0 0) center / 100% 1px no-repeat;
+  cursor: pointer;
+}
+.sx-lanes-state.is-result {
+  background: linear-gradient(#4cc38a 0 0) center / 100% 2px no-repeat;
+}
+.sx-lanes-state.is-result.is-bad {
+  background-image: linear-gradient(var(--red) 0 0);
+}
+.sx-lanes-state:hover {
+  filter: brightness(1.4);
+}
+/* A time without a connection that works, across both lanes. */
+.sx-lanes-gap {
+  position: absolute;
+  right: 0;
+  left: var(--gutter);
+  border-top: 1px solid var(--red);
+  border-bottom: 1px solid #4cc38a;
+  background: repeating-linear-gradient(135deg, rgb(255 130 120 / 0.16) 0 6px, transparent 6px 12px);
+  pointer-events: none;
+}
+.sx-lanes-gap.is-failed {
+  border-bottom-color: var(--red);
+}
+/* An error, or the loss or return of the connection. */
+.sx-lanes-note {
+  position: absolute;
+  left: var(--gutter);
+  z-index: 1;
+  max-width: calc(100% - var(--gutter));
+  padding: 0 6px;
+  background: var(--sx-black);
+  color: rgb(255 255 255 / 0.75);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sx-lanes-note.is-error {
+  border-top: 1px solid var(--red);
+  color: var(--red);
+  font-weight: 600;
+}
+.sx-lanes-note.is-back {
+  color: #4cc38a;
+  font-weight: 600;
+}
+/* Clicks between its own buttons go to the lines behind. */
+.sx-lane {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  left: var(--gutter);
+  width: calc((100% - var(--gutter)) / 2 - 6px);
+}
+.sx-lane.is-user {
+  left: auto;
+  right: 0;
+}
+.sx-lane button {
+  position: absolute;
+  pointer-events: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sx-white);
+  font: 11px/15px var(--sx-font);
+  text-align: left;
+  cursor: pointer;
+}
+.sx-lane .sx-lane-bar {
+  padding: 2px 6px 2px 12px;
+  border-radius: 6px;
+  background: #303236;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* Its text starts at its top, where a button's would be centered. */
+.sx-lane .sx-lane-bar {
+  display: flex;
+  align-items: flex-start;
+}
+.sx-lane.is-user .sx-lane-bar {
+  background: #10498c;
+}
+.sx-lane .sx-lane-bar.is-cancelled {
+  border-bottom: 2px dashed var(--red);
+}
+/* What the user didn't hear. */
+.sx-lane :is(.sx-lane-unheard, .sx-lane-bar.is-unheard) {
+  border: 1px dashed rgb(255 130 120 / 0.6);
+  background: var(--sx-black);
+  color: rgb(255 255 255 / 0.5);
+  text-decoration: line-through;
+}
+.sx-lane .sx-lane-unheard {
+  max-height: 51px;
+  padding: 2px 6px 2px 12px;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sx-lane .sx-lane-bar:hover {
+  filter: brightness(1.35);
+}
+.sx-lane .sx-lane-tick {
+  left: 0;
+  width: 10px;
+  height: 5px;
+  margin-top: -2px;
+}
+.sx-lane .sx-lane-tick::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 4px;
+  height: 1px;
+  background: rgb(255 255 255 / 0.6);
+}
+.sx-lane .sx-lane-tick:hover::before {
+  left: 0;
+  width: 10px;
+  background: var(--sx-white);
+}
+.sx-lane-leaders {
+  position: absolute;
+  top: 0;
+  left: 53%;
+  width: 10px;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sx-lane-leaders line {
+  stroke: rgb(255 255 255 / 0.35);
+}
+.sx-lane-leaders .is-call {
+  stroke: var(--sx-white);
+  stroke-width: 3;
+}
+.sx-lane .sx-lane-mark {
+  left: calc(53% + 10px);
+  max-width: calc(47% - 10px);
+  padding: 0 4px 0 2px;
+  background: var(--sx-black); /* over the state lines */
+  margin-top: -8px;
+  color: rgb(255 255 255 / 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sx-lane.is-user .sx-lane-mark {
+  color: var(--light-blue);
+}
+.sx-lane .sx-lane-mark.is-bad {
+  color: var(--red);
+}
+/* A tool's result. */
+.sx-lane .sx-lane-mark.is-result {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #4cc38a;
+  color: var(--sx-black);
+  font-weight: 600;
+}
+.sx-lane .sx-lane-mark.is-result.is-bad {
+  background: var(--red);
+}
+.sx-lane .sx-lane-mark:hover {
+  text-decoration: underline;
+}
+
+/* The State, Recognition and Settings tabs. */
+.sx-debug-note {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+:is(.sx-debug-settings, .sx-debug-recognition) h3 {
+  margin: 0 0 8px;
+  color: inherit;
+  font: 500 16px/22px var(--sx-font);
+}
+:is(.sx-debug-note, .sx-debug-toolbar) > .sx-debug-link {
+  color: var(--light-blue);
+}
+.sx-debug pre.sx-json.sx-json {
+  color: rgb(255 255 255 / 0.55);
+}
+.sx-json .is-key {
+  color: #8cc4ff;
+}
+.sx-json .is-string {
+  color: #a8dba0;
+}
+.sx-json .is-value {
+  color: #ffb787;
+}
+.sx-debug-recognition > * + h3 {
+  margin-top: 24px;
+}
+.sx-debug-recognition pre {
+  margin: 0;
+  color: rgb(255 255 255 / 0.8);
+  font: 12px/17px var(--sx-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sx-debug-state-name {
+  margin: 0 -12px;
+  padding: 12px;
+  border-radius: 12px;
+  scroll-margin-top: 4px;
+}
+.sx-debug-state-name:focus-visible {
+  outline: none;
+}
+.sx-debug-state-name > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.sx-debug-state-name > summary::-webkit-details-marker {
+  display: none;
+}
+.sx-debug-state-name > summary::before {
+  content: "▸";
+  width: 8px;
+  color: var(--muted);
+}
+.sx-debug-state-name[open] > summary::before {
+  content: "▾";
+}
+.sx-debug-recognition .sx-debug-state-name h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sx-debug-state-name .sx-debug-link {
+  color: var(--light-blue);
+  font-size: 12px;
+}
+.sx-debug-state-name > pre {
+  padding: 8px 0 0 20px;
+}
+/* The one a link led to. */
+.sx-debug-state-name.is-focused {
+  background: var(--fill);
+}
+.sx-debug-settings label {
+  display: block;
+  margin-bottom: 14px;
+}
+.sx-debug-settings label span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sx-debug :is(select, input[type="number"]) {
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 12px;
+  background: #171717;
+  color: var(--sx-white);
+  font: inherit;
+}
+.sx-debug :is(select, input[type="number"]):hover {
+  border-color: rgb(255 255 255 / 0.4);
+}
+.sx-debug-settings select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+}
+.sx-debug-toggles {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.sx-debug-toggles legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sx-debug-settings .sx-debug-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.sx-debug-toggles label span {
+  margin: 0;
+}
+.sx-debug-toggles input[type="number"] {
+  width: 96px;
+  height: 32px;
+  padding: 0 10px;
+}
+.sx-debug-toggles em {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sx-debug-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sx-debug-terms li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sx-debug-details {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.sx-debug-details > div {
+  padding: 6px 0;
+}
+.sx-debug-details dt {
+  color: var(--muted);
+}
+.sx-debug-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sx-debug-export-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+
+/* ── DesktopOnly: an app's notice on a phone. As on soniox.com: the card icon (a blue
+   tint, a blue icon), the section heading, the subtitle; a grey button back to all apps. ── */
+.sx-desktop-only {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sx-app-h);
+  padding: 48px 24px;
+  background: var(--sx-black);
+  color: var(--sx-white);
+  text-align: center;
+}
+.sx-desktop-only-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 24px;
+  border-radius: 16px;
+  background: rgb(24 129 255 / 0.1);
+  color: var(--sx-blue);
+}
+.sx-desktop-only-icon > svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.75;
+}
+.sx-desktop-only h1 {
+  max-width: 340px;
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.sx-desktop-only p {
+  max-width: 340px;
+  margin: 16px 0 32px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 15px;
+  line-height: 1.3;
+}
+.sx-desktop-only-back {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: var(--sx-white);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 100ms ease-in-out;
+}
+.sx-desktop-only-back:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+.sx-desktop-only-back:active {
+  transform: translateY(1px);
+}

@@ -1,0 +1,46 @@
+{
+  "apps": [
+    {
+      "path": "phone-support",
+      "title": "Internet outage support",
+      "visible": true,
+      "tooltip": "Voice-only 8 kHz μ-law inbound/outbound calls: call your ISP about an outage, or get a call back to confirm fix.",
+      "thumbnail": "thumbnail.png"
+    },
+    {
+      "path": "car-dealer",
+      "title": "Car dealer",
+      "visible": true,
+      "tooltip": "Call Jenna at a used-car dealership: she finds a car, negotiates the price and books a test drive.",
+      "thumbnail": "thumbnail.jpg"
+    },
+    {
+      "path": "insurance",
+      "title": "Insuriox claims",
+      "visible": true,
+      "tooltip": "File a car accident claim with Insuriox: by voice with the assistant, watching the form fill in step by step.",
+      "thumbnail": "thumbnail.svg"
+    },
+    {
+      "path": "airlines",
+      "title": "Air travel booking",
+      "visible": true,
+      "tooltip": "Book, manage and get support for a flight with Skye: 100 airports, real traveler details, seats together, bags and upgrades, and a call from the airline when a flight is cancelled.",
+      "thumbnail": "thumbnail.png"
+    },
+    {
+      "path": "simple-garage",
+      "title": "Smart glasses garage",
+      "visible": true,
+      "tooltip": "Smart glasses in a garage: find the car's four faults, read their part numbers and fit the right spares, with the assistant reading plates and pointing the way.",
+      "thumbnail": "thumbnail.png"
+    },
+    {
+      "path": "food-order",
+      "title": "Food order drive-thru",
+      "visible": true,
+      "tooltip": "Pull up to the drive-thru screen and order burgers and fries by voice, then tap to pay.",
+      "thumbnail": "thumbnail.jpg"
+    }
+  ]
+}

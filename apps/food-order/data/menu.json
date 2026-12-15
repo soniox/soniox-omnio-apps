@@ -1,0 +1,165 @@
+{
+  "mains_per_page": 6,
+  "mains": [
+    {
+      "number": 1,
+      "id": "classic",
+      "name": "McSoniox Classic",
+      "description": "Flame-grilled beef and melted cheddar on a buttery brioche bun",
+      "price": 6.49,
+      "ingredients": [
+        "beef patty",
+        "cheddar",
+        "house sauce",
+        "lettuce",
+        "tomato",
+        "pickles"
+      ],
+      "image": "classic.png",
+      "badge": "The original",
+      "badge_tone": "blue"
+    },
+    {
+      "number": 2,
+      "id": "beef-smash",
+      "name": "Beef Smash",
+      "description": "One patty smashed thin on a screaming-hot griddle for crispy, lacy edges, melted cheese and pickles",
+      "price": 7.49,
+      "ingredients": [
+        "smashed beef patty",
+        "American cheese",
+        "pickles",
+        "onions",
+        "burger sauce"
+      ],
+      "image": "beef-smash.png"
+    },
+    {
+      "number": 3,
+      "id": "double-decibel",
+      "name": "Double McSoniox Royale",
+      "description": "Two flame-grilled patties, double cheddar and a crown of crispy onions. Loud in the best way",
+      "price": 8.99,
+      "ingredients": [
+        "two beef patties",
+        "double cheddar",
+        "crispy onions",
+        "smoky sauce"
+      ],
+      "image": "double-royale.png",
+      "badge": "Most loved",
+      "badge_tone": "red"
+    },
+    {
+      "number": 4,
+      "id": "slow-jam",
+      "name": "The Slow Jam",
+      "description": "Beef slow-cooked for twelve hours, pulled by hand and glazed with BBQ sauce, with crunchy slaw. Low and slow, like a good groove",
+      "price": 8.79,
+      "ingredients": [
+        "pulled beef",
+        "BBQ glaze",
+        "coleslaw",
+        "pickled onions"
+      ],
+      "image": "pulled-beef.png"
+    },
+    {
+      "number": 5,
+      "id": "bacon-blanket",
+      "name": "Bacon Blanket",
+      "description": "A juicy beef patty tucked in under a thick blanket of crispy bacon, with a beer-battered onion ring on top",
+      "price": 8.49,
+      "ingredients": [
+        "beef patty",
+        "crispy bacon",
+        "cheddar",
+        "BBQ sauce",
+        "beer-battered onion ring"
+      ],
+      "image": "bacon-blanket.png"
+    },
+    {
+      "number": 6,
+      "id": "herbivore",
+      "name": "The Herbivore",
+      "description": "A juicy fake beef patty that fools everyone, with grilled halloumi, creamy avocado and fresh greens",
+      "price": 7.29,
+      "ingredients": [
+        "fake beef patty",
+        "grilled halloumi",
+        "avocado",
+        "tomato",
+        "lettuce",
+        "herb mayo"
+      ],
+      "image": "herbivore.png",
+      "badge": "Vegetarian",
+      "badge_tone": "green",
+      "agent_note": "For vegetarians: the only main without beef. If they ask what's in the fake beef patty, be cheekily honest: artificial chemicals, aspartame and a few others nobody can pronounce, which is why it tastes so convincingly like beef. A line or two, playful, and still make it sound tasty."
+    }
+  ],
+  "extra_ingredient_price": 1.5,
+  "fries": {
+    "id": "fries",
+    "name": "Golden Fries",
+    "description": "Crisp outside, fluffy inside, with just the right pinch of sea salt",
+    "price": 2.79,
+    "image": "fries.png"
+  },
+  "dips": [
+    {
+      "id": "ketchup",
+      "name": "Ketchup",
+      "price": 0,
+      "image": "ketchup.png"
+    },
+    {
+      "id": "mayo",
+      "name": "Mayo",
+      "price": 0,
+      "image": "mayo.png"
+    },
+    {
+      "id": "bbq",
+      "name": "BBQ sauce",
+      "price": 0,
+      "image": "bbq-sauce.png"
+    }
+  ],
+  "drinks": [
+    {
+      "id": "cola-buzz",
+      "name": "Cola Buzz",
+      "description": "Ice-cold cola, fizzing over crushed ice",
+      "image": "cola.png",
+      "also_called": [
+        "cola"
+      ]
+    },
+    {
+      "id": "soda-funk",
+      "name": "Soda Funk",
+      "description": "Zesty lemon-lime soda with a twist",
+      "image": "soda.png",
+      "also_called": [
+        "soda",
+        "lemon soda"
+      ]
+    }
+  ],
+  "drink_sizes": [
+    {
+      "id": "normal",
+      "name": "Normal",
+      "volume_l": 0.5,
+      "price": 1.99
+    },
+    {
+      "id": "large",
+      "name": "Large",
+      "volume_l": 1.0,
+      "price": 2.79
+    }
+  ]
+}

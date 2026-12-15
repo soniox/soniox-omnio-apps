@@ -1,0 +1,260 @@
+/* The launcher, dark like the Omnio page on soniox.com, its app cards (the page's
+   demo app gallery), and the app icons the cards and the bar's picker share. */
+body.sx-dark {
+  background: var(--sx-black);
+  color: var(--sx-white);
+}
+
+.launcher {
+  min-height: var(--sx-app-h);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 72px 32px 64px;
+}
+.launcher-head {
+  max-width: 720px;
+}
+.launcher h1 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.launcher-head p {
+  margin: 16px 0 0;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.launcher-head a {
+  color: var(--sx-white);
+}
+.launcher-head code {
+  color: var(--sx-white);
+  font-family: var(--sx-mono);
+  font-size: 0.9em;
+}
+.launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 48px -16px 0;
+}
+@media (max-width: 1024px) {
+  .launcher-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .launcher {
+    padding: 48px 20px;
+  }
+  .launcher h1 {
+    font-size: 34px;
+  }
+  .launcher-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* ── An app's card ── */
+.sx-app-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  padding: 24px;
+  border-radius: 24px;
+  color: var(--sx-white);
+  text-decoration: none;
+  transition: background-color 250ms ease;
+}
+a.sx-app-card:hover,
+a.sx-app-card:focus-visible {
+  background-color: rgb(255 255 255 / 0.1);
+}
+/* A branded card's hover background, on a layer behind its content so a gradient can fade in. */
+.sx-app-card.is-branded::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--app-hover, var(--app-color));
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+a.sx-app-card.is-branded:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+a.sx-app-card.is-light-hover:is(:hover, :focus-visible) .sx-app-card-title {
+  color: var(--sx-black);
+}
+.sx-app-card-icon {
+  --icon-size: 62px;
+  --glyph-width: calc(var(--icon-size) * var(--glyph, 44) / 62);
+  position: relative;
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-bottom: 28px;
+}
+.sx-app-card-logo {
+  position: absolute;
+  top: calc((var(--icon-size) - var(--glyph-width) * var(--glyph-aspect, 128 / 130)) / 2);
+  left: calc((var(--icon-size) - var(--glyph-width)) / 2);
+  width: calc(var(--glyph-width) * var(--hover-logo-scale, 568 / 130));
+  max-width: none;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+.sx-app-card-logo.is-wide {
+  top: 50%;
+  left: 0;
+  width: var(--hover-logo-width);
+  transform: translateY(-50%);
+}
+a.sx-app-card:is(:hover, :focus-visible) .sx-app-card-logo {
+  opacity: 1;
+}
+.sx-app-card-description {
+  max-width: 340px;
+  margin-bottom: 10px;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 16px;
+  line-height: 1.4;
+  transition: opacity 250ms ease;
+}
+.sx-app-card-title {
+  margin-top: auto;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  transition: color 250ms ease;
+}
+/* On hover, as on the Omnio page: the description goes, and a branded icon turns into its logo. */
+a.sx-app-card:is(:hover, :focus-visible) .sx-app-card-description,
+a.sx-app-card:has(.sx-app-card-logo):is(:hover, :focus-visible) .sx-app-card-icon > .sx-app-icon {
+  opacity: 0;
+}
+.sx-app-card.is-unavailable > :not(.sx-app-card-unavailable) {
+  opacity: 0.35;
+}
+.sx-app-card-unavailable {
+  margin-bottom: 10px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ── An app's icon: a rounded tile, its brand's colors and glyph, or a plain one ── */
+.sx-app-icon {
+  --glyph-width: calc(var(--icon-size) * var(--glyph, 44) / 62);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--icon-size, 62px);
+  height: var(--icon-size, 62px);
+  overflow: hidden;
+  border-radius: calc(var(--icon-size, 62px) * var(--sx-icon-corner));
+  background-color: var(--app-color, rgb(255 255 255 / 0.1));
+  color: var(--sx-white);
+  transition: opacity 250ms ease;
+}
+.sx-app-icon > svg {
+  width: 46%;
+  height: 46%;
+  stroke-width: 1.75;
+}
+.sx-app-icon.is-branded {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.15),
+    0 4px 10px rgb(0 0 0 / 0.12);
+}
+.sx-app-icon.is-branded::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(
+    --icon-glow,
+    radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 60%),
+    linear-gradient(180deg, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.35) 100%)
+  );
+}
+.sx-app-icon.is-branded::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    155deg,
+    rgb(255 255 255 / 0.6) 0%,
+    rgb(255 255 255 / 0.12) 30%,
+    rgb(255 255 255 / 0) 55%,
+    rgb(255 255 255 / 0.1) 80%,
+    rgb(255 255 255 / 0.35) 100%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.sx-app-icon > img {
+  position: relative;
+  z-index: 1;
+  width: var(--glyph-width);
+  height: auto;
+}
+
+/* The cookie notice (cookie-notice.tsx): soniox.com's, above the bar, on every page. */
+.cookie-notice {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--sx-bar-h) + 16px);
+  left: 16px;
+  z-index: 960;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin-left: auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+  font-family: var(--sx-font);
+}
+.cookie-notice p {
+  flex: 1;
+  margin: 0;
+  color: #000000;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cookie-notice a {
+  color: var(--sx-blue);
+}
+.cookie-notice a:hover {
+  text-decoration: underline;
+}
+.cookie-notice button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sx-black);
+  color: var(--sx-white);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}

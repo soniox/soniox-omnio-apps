@@ -1,0 +1,530 @@
+/* Phone support: the page is just a phone, on the shared Soniox canvas
+   (--sx-* tokens). Scoped to .ps. */
+.ps {
+  --bad: #b3261e;
+  --bad-soft: #fdecea;
+  display: flex;
+  flex-direction: column;
+  height: var(--sx-app-h);
+  background: var(--sx-canvas);
+  color: var(--sx-text);
+  font: 400 16px/24px var(--sx-font);
+}
+
+:where(.ps) :where(p) {
+  margin: 0;
+}
+
+.ps svg {
+  flex: none;
+}
+
+.ps-problem {
+  margin: 12px auto 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.ps-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* ── The app: the call direction switch above the phone ─────────────────── */
+
+.ps-app {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+.ps-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--sx-border);
+  border-radius: 999px;
+  background: var(--sx-canvas);
+}
+
+.ps-switch button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--sx-muted);
+  font: 500 14px var(--sx-font);
+  cursor: pointer;
+}
+
+.ps-switch button.is-on {
+  background: var(--sx-black);
+  color: var(--sx-white);
+}
+
+.ps-switch button:disabled {
+  cursor: default;
+}
+
+.ps-switch button:disabled:not(.is-on) {
+  opacity: 0.5;
+}
+
+/* ── The phone: styled after the iPhone call screen ─────────────────────── */
+
+.phone {
+  --ph-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--sx-font);
+  display: flex;
+  width: 340px;
+  height: 700px;
+  padding: 11px;
+  border-radius: 56px;
+  background: #050505;
+  box-shadow:
+    0 0 0 2px #3b3d42,
+    0 0 0 4px #1b1c1f,
+    0 28px 56px rgb(0 0 0 / 0.28);
+  color: #fff;
+  font-family: var(--ph-font);
+}
+
+/* The wallpaper: a mesh gradient in SNX Broadband's colours over a black base. The logo's oranges
+   at the top (#ED4437, #FA542E, #FF8A21, #FFB744), black in the middle (dark enough for the white
+   text and keys), teals at the bottom. The blobs sit on a blurred layer (::before) so they melt
+   into each other, with a faint grain on top (::after) against banding. */
+.ph-screen {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 46px;
+  background-color: #040607;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ph-screen::before,
+.ph-screen::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.ph-screen::before {
+  inset: -48px;
+  background-image:
+    /* the oranges, along the top */
+    radial-gradient(60% 28% at 8% 4%, rgb(237 68 55 / 0.78) 0%, rgb(237 68 55 / 0.36) 45%, transparent 100%),
+    radial-gradient(58% 26% at 92% 6%, rgb(255 138 33 / 0.7) 0%, rgb(255 138 33 / 0.3) 45%, transparent 100%),
+    radial-gradient(40% 16% at 60% 6%, rgb(255 183 68 / 0.42) 0%, transparent 100%),
+    radial-gradient(70% 20% at 34% 22%, rgb(250 84 46 / 0.34) 0%, transparent 100%),
+    /* a touch of teal where the orange fades, on the right */
+    radial-gradient(44% 18% at 100% 38%, rgb(20 184 166 / 0.2) 0%, transparent 100%),
+    /* the teals, rising from the bottom */
+    radial-gradient(52% 24% at 0% 62%, rgb(15 118 110 / 0.28) 0%, transparent 100%),
+    radial-gradient(60% 26% at 100% 74%, rgb(13 148 136 / 0.4) 0%, transparent 100%),
+    radial-gradient(75% 28% at 22% 100%, rgb(20 184 166 / 0.56) 0%, rgb(20 184 166 / 0.22) 50%, transparent 100%),
+    radial-gradient(60% 26% at 88% 100%, rgb(13 148 136 / 0.5) 0%, transparent 100%),
+    radial-gradient(90% 22% at 50% 86%, rgb(6 52 52 / 0.6) 0%, transparent 100%);
+  filter: blur(28px);
+}
+
+.ph-screen::after {
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+
+.ph-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  z-index: 3;
+  width: 88px;
+  height: 28px;
+  border-radius: 20px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+/* Like the iPhone's: each side centred in the space beside the island. */
+.ph-status-bar {
+  display: grid;
+  grid-template-columns: 1fr 96px 1fr;
+  align-items: center;
+  height: 50px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.ph-status-bar > :first-child {
+  justify-self: center;
+}
+
+.ph-status-bar > .ph-status-right {
+  grid-column: 3;
+  justify-self: center;
+}
+
+.ph-call {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px 44px;
+}
+
+.ph-sub {
+  color: rgb(255 255 255 / 0.85);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ph-number {
+  margin-top: 4px;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 44px;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-note {
+  margin-top: 16px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* A text message, as it arrives: a banner over the top of the screen. */
+.ph-sms {
+  position: absolute;
+  top: 50px;
+  left: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgb(58 63 73 / 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: #fff;
+  animation: ph-sms-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.ph-sms-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #34c759;
+}
+
+.ph-sms-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+  stroke: #fff;
+}
+
+.ph-sms-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ph-sms-close {
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -4px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  color: rgb(255 255 255 / 0.8);
+  cursor: pointer;
+}
+
+.ph-sms-close:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.ph-sms-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* In the status bar while there's a text message: tap to show it again. */
+.ph-status-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* The carrier, before the clock: the phone is on SNX Broadband. */
+.ph-status-left {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0 10px 0 14px;
+}
+
+.ph-status-bar > .ph-status-left {
+  justify-self: stretch;
+}
+
+.ph-carrier {
+  font-weight: 400;
+}
+
+.ph-net {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ph-signal {
+  width: 17px;
+  height: 11px;
+  fill: currentColor;
+}
+
+.ph-battery {
+  width: 25px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.ph-status-sms {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #34c759;
+  cursor: pointer;
+}
+
+.ph-status-sms svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.ph-sms-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.ph-sms-head span {
+  color: rgb(255 255 255 / 0.55);
+  font-size: 12px;
+}
+
+.ph-sms p {
+  margin: 2px 0 0;
+  color: rgb(255 255 255 / 0.9);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+@keyframes ph-sms-in {
+  from {
+    opacity: 0;
+    transform: translateY(-120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-sms {
+    animation: none;
+  }
+}
+
+.ph-error {
+  color: #ff8a8a;
+}
+
+.ph-spacer {
+  flex: 1;
+}
+
+/* ── The buttons, each with its label underneath ────────────────────────── */
+
+.ph-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  width: 100%;
+}
+
+.ph-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px;
+}
+
+.ph-row-center {
+  justify-content: center;
+}
+
+.ph-labeled {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 76px;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.ph-round {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+
+.ph-round svg {
+  width: 30px;
+  height: 30px;
+  fill: currentColor;
+  stroke-width: 0;
+}
+
+/* The hang-up handset: the call handset, turned face down. */
+.ph-round svg.ph-handset-down {
+  transform: rotate(135deg);
+}
+
+.ph-green {
+  background: #34c759;
+}
+
+.ph-red {
+  background: #ff3b30;
+}
+
+.ph-pulse {
+  animation: pulse 1.2s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(52 199 89 / 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 22px rgb(52 199 89 / 0);
+  }
+}
+
+/* The frosted keys: the in-call grid, and Remind Me / Message on an incoming call. */
+.ph-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 22px;
+  justify-items: center;
+}
+
+.ph-key {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  cursor: pointer;
+}
+
+.ph-key svg {
+  width: 28px;
+  height: 28px;
+}
+
+.ph-key.is-on {
+  background: #fff;
+  color: #000;
+}
+
+.ph-key:disabled {
+  cursor: default;
+}
+
+.ph-labeled:has(.ph-key:disabled) {
+  opacity: 0.45;
+}
+
+.ph-key-small {
+  width: 40px;
+  height: 40px;
+}
+
+.ph-key-small svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ph-labeled:has(.ph-key-small) {
+  gap: 6px;
+  font-size: 12px;
+}
+
+.phone :focus-visible,
+.ps-switch :focus-visible {
+  outline: 2px solid var(--sx-blue);
+  outline-offset: 3px;
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────────── */
+
+@media (max-width: 420px) {
+  .phone {
+    width: 100%;
+    height: 660px;
+  }
+
+  .ph-number {
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-pulse {
+    animation: none;
+  }
+}

@@ -1,0 +1,262 @@
+[
+  {
+    "name": "360-Degree Camera",
+    "category": "Safety"
+  },
+  {
+    "name": "Adaptive Cruise Control",
+    "category": "Safety"
+  },
+  {
+    "name": "Automatic Emergency Braking",
+    "category": "Safety"
+  },
+  {
+    "name": "Backup Camera",
+    "category": "Safety"
+  },
+  {
+    "name": "Blind Spot Monitoring",
+    "category": "Safety"
+  },
+  {
+    "name": "Lane Keeping Assist",
+    "category": "Safety"
+  },
+  {
+    "name": "Parking Sensors",
+    "category": "Safety"
+  },
+  {
+    "name": "Rear Cross-Traffic Alert",
+    "category": "Safety"
+  },
+  {
+    "name": "Apple CarPlay / Android Auto",
+    "category": "Technology"
+  },
+  {
+    "name": "Bluetooth",
+    "category": "Technology"
+  },
+  {
+    "name": "Head-Up Display",
+    "category": "Technology"
+  },
+  {
+    "name": "Navigation System",
+    "category": "Technology"
+  },
+  {
+    "name": "Premium Sound System",
+    "category": "Technology"
+  },
+  {
+    "name": "Rear Seat Entertainment",
+    "category": "Technology"
+  },
+  {
+    "name": "USB Charging Ports",
+    "category": "Technology"
+  },
+  {
+    "name": "Wireless Phone Charging",
+    "category": "Technology"
+  },
+  {
+    "name": "Air Suspension",
+    "category": "Comfort"
+  },
+  {
+    "name": "Captain's Chairs",
+    "category": "Comfort"
+  },
+  {
+    "name": "Cruise Control",
+    "category": "Comfort"
+  },
+  {
+    "name": "Dual-Zone Climate Control",
+    "category": "Comfort"
+  },
+  {
+    "name": "Heated Front Seats",
+    "category": "Comfort"
+  },
+  {
+    "name": "Heated Rear Seats",
+    "category": "Comfort"
+  },
+  {
+    "name": "Heated Steering Wheel",
+    "category": "Comfort"
+  },
+  {
+    "name": "Keyless Entry",
+    "category": "Comfort"
+  },
+  {
+    "name": "Leather Seats",
+    "category": "Comfort"
+  },
+  {
+    "name": "Massaging Seats",
+    "category": "Comfort"
+  },
+  {
+    "name": "Memory Seats",
+    "category": "Comfort"
+  },
+  {
+    "name": "Power Driver Seat",
+    "category": "Comfort"
+  },
+  {
+    "name": "Power Liftgate",
+    "category": "Comfort"
+  },
+  {
+    "name": "Power Sliding Doors",
+    "category": "Comfort"
+  },
+  {
+    "name": "Push-Button Start",
+    "category": "Comfort"
+  },
+  {
+    "name": "Remote Start",
+    "category": "Comfort"
+  },
+  {
+    "name": "Sport Seats",
+    "category": "Comfort"
+  },
+  {
+    "name": "Third-Row Seating",
+    "category": "Comfort"
+  },
+  {
+    "name": "Ventilated Front Seats",
+    "category": "Comfort"
+  },
+  {
+    "name": "Alloy Wheels",
+    "category": "Exterior"
+  },
+  {
+    "name": "Carbon Fiber Trim",
+    "category": "Exterior"
+  },
+  {
+    "name": "LED Headlights",
+    "category": "Exterior"
+  },
+  {
+    "name": "Panoramic Sunroof",
+    "category": "Exterior"
+  },
+  {
+    "name": "Power Convertible Top",
+    "category": "Exterior"
+  },
+  {
+    "name": "Roof Rails",
+    "category": "Exterior"
+  },
+  {
+    "name": "Running Boards",
+    "category": "Exterior"
+  },
+  {
+    "name": "Spray-In Bedliner",
+    "category": "Exterior"
+  },
+  {
+    "name": "Sunroof / Moonroof",
+    "category": "Exterior"
+  },
+  {
+    "name": "Tonneau Cover",
+    "category": "Exterior"
+  },
+  {
+    "name": "Adaptive Suspension",
+    "category": "Performance"
+  },
+  {
+    "name": "Launch Control",
+    "category": "Performance"
+  },
+  {
+    "name": "Limited-Slip Differential",
+    "category": "Performance"
+  },
+  {
+    "name": "Paddle Shifters",
+    "category": "Performance"
+  },
+  {
+    "name": "Performance Brakes",
+    "category": "Performance"
+  },
+  {
+    "name": "Sport Exhaust",
+    "category": "Performance"
+  },
+  {
+    "name": "All-Terrain Tires",
+    "category": "Off-Road"
+  },
+  {
+    "name": "Hill Descent Control",
+    "category": "Off-Road"
+  },
+  {
+    "name": "Locking Rear Differential",
+    "category": "Off-Road"
+  },
+  {
+    "name": "Off-Road Suspension",
+    "category": "Off-Road"
+  },
+  {
+    "name": "Removable Top",
+    "category": "Off-Road"
+  },
+  {
+    "name": "Skid Plates",
+    "category": "Off-Road"
+  },
+  {
+    "name": "Tow Package",
+    "category": "Towing"
+  },
+  {
+    "name": "Trailer Backup Assist",
+    "category": "Towing"
+  },
+  {
+    "name": "Trailer Brake Controller",
+    "category": "Towing"
+  },
+  {
+    "name": "Autopilot",
+    "category": "Electric"
+  },
+  {
+    "name": "DC Fast Charging",
+    "category": "Electric"
+  },
+  {
+    "name": "Heat Pump",
+    "category": "Electric"
+  },
+  {
+    "name": "Mobile Charging Cable",
+    "category": "Electric"
+  },
+  {
+    "name": "Regenerative Braking",
+    "category": "Electric"
+  }
+]

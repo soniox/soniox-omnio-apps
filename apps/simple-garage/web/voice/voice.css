@@ -1,0 +1,143 @@
+/* The guide's panel and pointers. Lives inside .hud: every size is N * --u (hud.css). */
+
+/* ── The guide: top right, above the job card ── */
+/* In the HUD's right column (.hud-right), a .hud-card like the job card under it. */
+.sg-guide {
+  padding: calc(6 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u));
+  pointer-events: auto;
+  cursor: default;
+}
+.sg-guide.is-error { border-right-color: var(--hud-amber); }
+.sg-guide.is-muted { border-right-color: var(--hud-dim); }
+
+.sg-guide-head { display: flex; align-items: center; gap: calc(6 * var(--u)); font-family: var(--hud-mono); font-size: calc(9.5 * var(--u)); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.sg-guide-title { color: var(--hud); }
+.sg-guide-status { flex: 1; color: var(--hud-dim); overflow: hidden; text-overflow: ellipsis; }
+.sg-guide.is-speaking .sg-guide-status, .sg-guide.is-hearing .sg-guide-status { color: var(--hud); }
+.sg-guide.is-error .sg-guide-status { color: var(--hud-amber); }
+
+.sg-guide-mic {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  height: calc(18 * var(--u));
+  padding: 0 calc(5 * var(--u));
+  border: calc(1 * var(--u)) solid rgb(127 187 255 / 55%);
+  border-radius: calc(2 * var(--u));
+  background: rgb(0 25 60 / 50%);
+  color: var(--hud);
+  cursor: pointer;
+}
+.sg-guide-mic:hover:not(:disabled) { background: rgb(127 187 255 / 18%); }
+.sg-guide-mic:focus-visible { outline: calc(1.5 * var(--u)) solid #fff; outline-offset: calc(1 * var(--u)); }
+.sg-guide-mic:disabled { opacity: 0.4; cursor: default; }
+.sg-guide-mic[aria-pressed="true"] { border-color: var(--hud-amber); color: var(--hud-amber); }
+.sg-guide-mic svg { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+.sg-guide-mic kbd { font: calc(8.5 * var(--u)) var(--hud-mono); opacity: 0.75; }
+
+.sg-guide-said {
+  margin: calc(5 * var(--u)) 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+  font-size: calc(11.5 * var(--u));
+  line-height: 1.3;
+  color: #fff;
+}
+.sg-guide-said.is-error { color: var(--hud-amber); font-size: calc(10.5 * var(--u)); }
+.sg-guide-heard { margin: calc(4 * var(--u)) 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: calc(10.5 * var(--u)); color: rgb(200 205 212 / 55%); }
+
+/* The ring: a wireframe circle with a dot. Breathes listening, quickens hearing, spins speaking. */
+.sg-orb { position: relative; flex: none; width: calc(14 * var(--u)); height: calc(14 * var(--u)); padding: 0; border: 0; background: none; cursor: default; }
+.sg-guide.is-error .sg-orb { cursor: pointer; }
+.sg-orb > span { position: absolute; border-radius: 50%; pointer-events: none; }
+.sg-orb-ring { inset: 0; border: calc(1.2 * var(--u)) solid var(--hud); border-top-color: transparent; }
+.sg-orb-core { inset: 32%; background: var(--hud); box-shadow: 0 0 calc(5 * var(--u)) var(--hud); }
+.sg-guide.is-off .sg-orb > span, .sg-guide.is-muted .sg-orb > span { border-color: var(--hud-dim); background-color: transparent; box-shadow: none; }
+.sg-guide.is-muted .sg-orb-core, .sg-guide.is-off .sg-orb-core { background: var(--hud-dim); }
+.sg-guide.is-error .sg-orb-ring { border-color: var(--hud-amber); }
+.sg-guide.is-error .sg-orb-core { background: var(--hud-amber); box-shadow: none; }
+.sg-guide.is-connecting .sg-orb-ring { animation: sg-orb-turn 0.9s linear infinite; }
+.sg-guide.is-listening .sg-orb-core { animation: sg-orb-breathe 3s ease-in-out infinite; }
+.sg-guide.is-hearing .sg-orb-core { animation: sg-orb-breathe 0.8s ease-in-out infinite; }
+.sg-guide.is-speaking .sg-orb-ring { animation: sg-orb-turn 1.4s linear infinite; }
+.sg-guide.is-speaking .sg-orb-core { animation: sg-orb-breathe 0.45s ease-in-out infinite; }
+@keyframes sg-orb-turn { to { transform: rotate(360deg); } }
+@keyframes sg-orb-breathe { 0%, 100% { transform: scale(0.8); opacity: 0.7; } 50% { transform: scale(1.15); opacity: 1; } }
+
+/* ── The assistant's pointers: a pulsing white-violet ring, unlike the blue diamonds of reserved boxes ── */
+.hud-guide { position: absolute; inset: 0; }
+.hud-point {
+  --point: #e3b8ff;
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.hud-point[hidden] { display: none; }
+.hud-point::before,
+.hud-point::after {
+  content: "";
+  position: absolute;
+  left: calc(-13 * var(--u));
+  top: calc(-13 * var(--u));
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  box-sizing: border-box;
+  border: calc(2 * var(--u)) solid var(--point);
+  border-radius: 50%;
+  box-shadow: 0 0 calc(8 * var(--u)) var(--point), inset 0 0 calc(6 * var(--u)) rgb(227 184 255 / 50%);
+}
+.hud-point::after { animation: hud-point-ping 1.4s ease-out infinite; box-shadow: none; }
+@keyframes hud-point-ping { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(2.1); opacity: 0; } }
+.hud-point-label {
+  position: absolute;
+  left: calc(18 * var(--u));
+  top: calc(-9 * var(--u));
+  padding: calc(1 * var(--u)) calc(6 * var(--u));
+  border-left: calc(2 * var(--u)) solid var(--point);
+  background: rgb(30 10 50 / 78%);
+  color: #fff;
+  font-size: calc(11 * var(--u));
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hud-point-arrow { display: none; }
+
+/* Out of view: an arrow on the edge of the view, pointing towards the target. */
+.hud-point.edge::before,
+.hud-point.edge::after { display: none; }
+.hud-point.edge .hud-point-arrow {
+  display: block;
+  position: absolute;
+  left: calc(-12 * var(--u));
+  top: calc(-12 * var(--u));
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  animation: hud-pulse 1.2s ease-in-out infinite;
+}
+.hud-point.edge .hud-point-arrow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--point);
+  clip-path: polygon(100% 50%, 10% 8%, 32% 50%, 10% 92%);
+  filter: drop-shadow(0 0 calc(4 * var(--u)) var(--point));
+}
+.hud-point.edge[data-side="left"] .hud-point-label { left: auto; right: calc(18 * var(--u)); border-left: 0; border-right: calc(2 * var(--u)) solid var(--point); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-point::after, .hud-point.edge .hud-point-arrow, .sg-orb > span { animation: none !important; }
+}
+
+/* The guide's annoyance: ten bars, under what it said. */
+.sg-annoy { display: flex; align-items: center; gap: calc(6 * var(--u)); margin-top: calc(7 * var(--u)); padding-top: calc(6 * var(--u)); border-top: 1px solid rgb(127 187 255 / 18%); font-family: var(--hud-mono); font-size: calc(8.5 * var(--u)); letter-spacing: 0.1em; text-transform: uppercase; color: var(--hud-dim); --annoy: var(--hud); }
+.sg-annoy.is-warm { --annoy: var(--hud-amber); }
+.sg-annoy.is-hot { --annoy: #ff5a4f; }
+.sg-annoy-bars { display: flex; flex: 1; gap: calc(2 * var(--u)); }
+.sg-annoy-bars i { flex: 1; height: calc(6 * var(--u)); border: 1px solid rgb(127 187 255 / 30%); transition: background-color 0.3s, border-color 0.3s; }
+.sg-annoy-bars i.on { background: var(--annoy); border-color: var(--annoy); }
+.sg-annoy-bars i.half { background: linear-gradient(90deg, var(--annoy) 50%, transparent 50%); border-color: var(--annoy); }
+.sg-annoy-name { min-width: calc(54 * var(--u)); text-align: right; color: var(--annoy); }

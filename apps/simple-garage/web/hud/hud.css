@@ -1,0 +1,276 @@
+/* The glasses' HUD: thin luminous line art, small type, lots of transparency. */
+.hud {
+  /* One scale factor for the whole HUD; overlay.ts sets --hud-scale from the view's width (hudScale in logic.ts). Every size below is N * --u. */
+  --hud-scale: 1.15;
+  --u: calc(1px * var(--hud-scale));
+  --hud: #7fbbff;
+  --hud-dim: rgb(127 187 255 / 55%);
+  --hud-amber: #ffb547;
+  --hud-green: #5be28d;
+  --hud-red: #ff6b6b;
+  --hud-text: #fff;
+  --hud-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container: fs-hud / inline-size;
+  color: var(--hud-text);
+  font: calc(11 * var(--u))/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-shadow: 0 0 calc(3 * var(--u)) rgb(0 20 50 / 70%), 0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / 60%);
+}
+
+/* The HUD's drawing, apart from the voice dock (which is interactive and must not be aria-hidden). */
+.hud-art { display: contents; }
+
+.hud-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 62%, rgb(0 25 60 / 28%) 100%);
+}
+
+.hud-corner {
+  position: absolute;
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  border: 0 solid rgb(127 187 255 / 85%);
+}
+.hud-corner.tl { top: calc(12 * var(--u)); left: calc(12 * var(--u)); border-width: calc(1 * var(--u)) 0 0 calc(1 * var(--u)); border-top-left-radius: calc(8 * var(--u)); }
+.hud-corner.tr { top: calc(12 * var(--u)); right: calc(12 * var(--u)); border-width: calc(1 * var(--u)) calc(1 * var(--u)) 0 0; border-top-right-radius: calc(8 * var(--u)); }
+.hud-corner.bl { bottom: calc(12 * var(--u)); left: calc(12 * var(--u)); border-width: 0 0 calc(1 * var(--u)) calc(1 * var(--u)); border-bottom-left-radius: calc(8 * var(--u)); }
+.hud-corner.br { bottom: calc(12 * var(--u)); right: calc(12 * var(--u)); border-width: 0 calc(1 * var(--u)) calc(1 * var(--u)) 0; border-bottom-right-radius: calc(8 * var(--u)); }
+
+/* Top left: Soni's Garage, the sci-fi wireframe logo, in the HUD's line colour (--hud, in the SVG); the log under it.
+   The SVG carries its own background: the cloud outline filled with the cards' transparent dark blue, nothing outside it. */
+.hud-logo {
+  position: absolute;
+  top: calc(22 * var(--u));
+  left: calc(40 * var(--u));
+  width: calc(132 * var(--u)); /* 1865 x 1264: 89 tall */
+  height: auto;
+}
+
+.hud-log {
+  position: absolute;
+  top: calc(121 * var(--u)); /* top left, under the logo: the right column holds the guide and the job card */
+  left: calc(44 * var(--u));
+  width: calc(420 * var(--u));
+  margin: 0;
+  padding: calc(6 * var(--u)) calc(8 * var(--u));
+  list-style: none;
+  background: rgb(0 15 35 / 45%);
+  border: calc(1 * var(--u)) solid rgb(127 187 255 / 25%);
+  font-family: var(--hud-mono);
+  font-size: calc(9.5 * var(--u));
+  color: rgb(255 255 255 / 80%);
+}
+.hud-log li { padding: calc(1 * var(--u)) 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.hud-dynamic { position: absolute; inset: 0; }
+
+.hud-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hud-lines polyline { fill: none; stroke: var(--hud); stroke-width: calc(1 * var(--u)); opacity: 0.8; filter: drop-shadow(0 0 calc(2 * var(--u)) rgb(0 20 50 / 80%)); }
+.hud-lines circle { fill: var(--hud); }
+
+/* Gaze reticle */
+.hud-reticle { position: absolute; left: 0; top: 0; will-change: transform; }
+.hud-reticle::before {
+  content: "";
+  position: absolute;
+  left: calc(-14 * var(--u));
+  top: calc(-14 * var(--u));
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  box-sizing: border-box;
+  border: calc(1 * var(--u)) solid rgb(255 255 255 / 85%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 calc(1 * var(--u)) rgb(0 30 70 / 35%), 0 0 calc(6 * var(--u)) rgb(127 187 255 / 60%);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.hud-reticle::after {
+  content: "";
+  position: absolute;
+  left: calc(-1.5 * var(--u));
+  top: calc(-1.5 * var(--u));
+  width: calc(3 * var(--u));
+  height: calc(3 * var(--u));
+  border-radius: 50%;
+  background: #fff;
+}
+.hud-reticle.tight::before { transform: scale(0.62); border-color: var(--hud); }
+
+.hud-callout[hidden] { display: none; }
+
+/* Focused part callout */
+.hud-callout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: calc(140 * var(--u));
+  max-width: calc(270 * var(--u));
+  box-sizing: border-box;
+  padding: calc(5 * var(--u)) calc(9 * var(--u)) calc(6 * var(--u));
+  border-left: calc(1 * var(--u)) solid var(--hud);
+  background: linear-gradient(90deg, rgb(0 25 60 / 45%), rgb(0 25 60 / 10%));
+  will-change: transform;
+}
+.hud-callout-head { display: flex; align-items: baseline; gap: calc(8 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 500; white-space: nowrap; }
+.hud-callout-mark { font-size: calc(9 * var(--u)); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--hud-amber); }
+.hud-callout-mark::before { content: "\25B2\00a0"; font-size: calc(8 * var(--u)); }
+.hud-callout-mark[data-condition="worn"] { font-weight: 400; opacity: 0.9; }
+.hud-callout-mark[data-condition="worn"]::before { content: "\25CF\00a0"; }
+.hud-callout-mark[hidden] { display: none; }
+
+/* The hands' prompt, at the foot of the callout: the key that acts on the focus, or why a fit would be refused */
+.hud-prompt { display: flex; align-items: center; gap: calc(7 * var(--u)); margin: calc(6 * var(--u)) calc(-9 * var(--u)) calc(-6 * var(--u)); padding: calc(4 * var(--u)) calc(9 * var(--u)) calc(5 * var(--u)); border-top: calc(1 * var(--u)) solid rgb(127 187 255 / 35%); background: rgb(0 25 60 / 55%); white-space: nowrap; }
+.hud-prompt[hidden], .hud-prompt-detail[hidden] { display: none; }
+.hud-prompt kbd { flex: none; display: inline-grid; place-items: center; min-width: calc(17 * var(--u)); height: calc(17 * var(--u)); box-sizing: border-box; padding: 0 calc(3 * var(--u)); border-radius: calc(3 * var(--u)); background: var(--hud); color: #04162c; font: 700 calc(11 * var(--u)) var(--hud-mono); text-shadow: none; box-shadow: 0 0 calc(6 * var(--u)) rgb(127 187 255 / 55%); }
+.hud-prompt-body { display: flex; flex-direction: column; }
+/* The prompt on its own under the reticle (the bin, a spare's empty place): a small card of its own. */
+.hud-aim { position: absolute; left: 0; top: 0; margin: 0; border: calc(1 * var(--u)) solid rgb(127 187 255 / 35%); background: rgb(0 20 50 / 80%); will-change: transform; }
+.hud-prompt-text { font-size: calc(12 * var(--u)); font-weight: 500; color: #fff; letter-spacing: 0.01em; }
+.hud-prompt-detail { font-size: calc(9.5 * var(--u)); color: var(--hud-dim); }
+.hud-prompt[data-tone="warn"] { border-top-color: rgb(255 181 71 / 45%); }
+.hud-prompt[data-tone="warn"] kbd { background: var(--hud-amber); box-shadow: 0 0 calc(6 * var(--u)) rgb(255 181 71 / 55%); }
+.hud-prompt[data-tone="warn"] .hud-prompt-detail { color: var(--hud-amber); }
+.hud-prompt[data-tone="stop"] { border-top-color: rgb(255 107 107 / 55%); background: rgb(60 8 12 / 55%); }
+.hud-prompt[data-tone="stop"] kbd { background: none; border: calc(1.5 * var(--u)) solid var(--hud-red); color: var(--hud-red); box-shadow: none; }
+.hud-prompt[data-tone="stop"] .hud-prompt-text { color: #ffd2d2; }
+.hud-prompt[data-tone="stop"] .hud-prompt-detail { color: rgb(255 210 210 / 70%); }
+
+/* Fixed parts: the check anchored to the part */
+.hud-check[hidden] { display: none; }
+.hud-check { position: absolute; left: 0; top: 0; width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin: calc(-8 * var(--u)) 0 0 calc(-8 * var(--u)); box-sizing: border-box; border: calc(1.5 * var(--u)) solid var(--hud-green); border-radius: 50%; background: rgb(0 30 15 / 60%); box-shadow: 0 0 calc(5 * var(--u)) rgb(91 226 141 / 70%); will-change: transform; }
+.hud-check::after { content: ""; position: absolute; left: 30%; top: 14%; width: 26%; height: 48%; border: solid var(--hud-green); border-width: 0 calc(1.8 * var(--u)) calc(1.8 * var(--u)) 0; transform: rotate(45deg); }
+
+/* Keys hint */
+.hud-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(12 * var(--u));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  /* a card like the right column's, square, evenly transparent */
+  border: calc(1 * var(--u)) solid rgb(127 187 255 / 30%);
+  border-radius: 0;
+  background: rgb(0 20 50 / 62%);
+  color: rgb(255 255 255 / 92%);
+  font-size: calc(10.5 * var(--u));
+  /* One line; on a view too narrow for it, it wraps between keys rather than run off the edges. */
+  width: max-content;
+  max-width: calc(100% - 24 * var(--u));
+  box-sizing: border-box;
+  text-align: center;
+}
+.hud-hint > span { white-space: nowrap; }
+.hud-hint kbd { display: inline-block; min-width: calc(14 * var(--u)); padding: 0 calc(4 * var(--u)); border: calc(1 * var(--u)) solid rgb(127 187 255 / 50%); border-radius: calc(3 * var(--u)); font: calc(10 * var(--u)) var(--hud-mono); color: var(--hud); text-align: center; text-shadow: none; }
+
+/* Bottom-right stack: the toast, clear of the keys hint. */
+.hud-stack { position: absolute; right: calc(78 * var(--u)); bottom: calc(44 * var(--u)); width: calc(330 * var(--u)); display: flex; flex-direction: column; align-items: flex-end; gap: calc(8 * var(--u)); }
+
+/* Toast */
+.hud-toast {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
+  border-left: calc(2 * var(--u)) solid var(--hud);
+  background: rgb(0 20 50 / 88%);
+  font-size: calc(12 * var(--u));
+  text-align: left;
+  transition: opacity 0.4s ease;
+}
+.hud-toast.warn { border-left-color: var(--hud-amber); }
+.hud-toast.leaving { opacity: 0; }
+
+/* The right column, top right: the guide's card (voice/voice.css) and the job card. */
+.hud-right { position: absolute; top: calc(44 * var(--u)); right: calc(40 * var(--u)); width: calc(300 * var(--u)); display: flex; flex-direction: column; gap: calc(8 * var(--u)); pointer-events: none; }
+/* A card of the right column: a thin frame, the blue bar on the right; solid on the left, fading out towards the bar. */
+.hud-card {
+  box-sizing: border-box;
+  width: 100%;
+  border: calc(1 * var(--u)) solid rgb(127 187 255 / 30%);
+  border-right: calc(2 * var(--u)) solid var(--hud);
+  background: linear-gradient(90deg, rgb(0 20 50 / 92%) 0%, rgb(0 20 50 / 78%) 45%, rgb(0 20 50 / 38%) 100%);
+}
+
+/* Job card: every complaint in full, one to a row, rows parted by rules from edge to edge. */
+.hud-job { padding: calc(6 * var(--u)) calc(9 * var(--u)) 0; font-size: calc(10.5 * var(--u)); }
+.hud-job-head { padding-bottom: calc(5 * var(--u)); color: var(--hud); font-family: var(--hud-mono); font-size: calc(9.5 * var(--u)); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-job-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(8 * var(--u)); align-items: start; margin: 0 calc(-9 * var(--u)); padding: calc(5 * var(--u)) calc(9 * var(--u)); border-top: calc(1 * var(--u)) solid rgb(127 187 255 / 28%); line-height: 1.3; }
+.hud-job-part { white-space: normal; overflow-wrap: anywhere; }
+.hud-job-where { font-size: calc(10 * var(--u)); color: rgb(255 255 255 / 70%); }
+.hud-chip { margin-top: calc(1 * var(--u)); padding: 0 calc(5 * var(--u)); border: calc(1 * var(--u)) solid rgb(127 187 255 / 55%); font-size: calc(8.5 * var(--u)); letter-spacing: 0.1em; text-transform: uppercase; color: var(--hud); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-toast { transition: none; }
+  .hud-reticle::before { transition: none; }
+}
+
+/* A key that would do nothing right now (no box in focus, nothing to install). */
+.hud-hint .off {
+  opacity: 0.4;
+}
+
+/* The job card's rows, and what is in hand. */
+.hud-chip[data-status="found"] { border-color: var(--hud-amber); color: var(--hud-amber); }
+.hud-chip[data-status="fixed"] { border-color: var(--hud-green); color: var(--hud-green); background: rgb(70 210 130 / 16%); }
+/* the job card's "Clean up" row: the part count in amber, the task's own name in plain text */
+.hud-chip[data-status="cleanup"] { border-color: var(--hud-amber); color: var(--hud-amber); }
+.hud-job-row.is-cleanup .hud-job-part { font-family: var(--hud-mono); letter-spacing: 0.06em; text-transform: uppercase; font-size: calc(10 * var(--u)); color: var(--hud-amber); }
+.hud-callout-mark[data-condition="fixed"] { color: var(--hud-green); }
+.hud-callout-mark[data-condition="fixed"]::before { content: "\2713\00a0"; }
+
+/* The end screen: the job is complete. */
+.hud-end { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgb(0 10 30 / 55%); pointer-events: auto; }
+/* The end screen: a card like the job card, centred, its rows parted by rules from edge to edge. */
+.hud-end-card { width: calc(320 * var(--u)); color: var(--hud-text); }
+.hud-end-time { font-family: var(--hud-mono); color: var(--hud); }
+.hud-end-actions { display: flex; gap: calc(8 * var(--u)); padding-top: calc(8 * var(--u)); padding-bottom: calc(9 * var(--u)); }
+.hud-end-button { flex: 1; padding: calc(6 * var(--u)) calc(10 * var(--u)); border: calc(1 * var(--u)) solid var(--hud); background: rgb(127 187 255 / 16%); color: #fff; font: calc(9.5 * var(--u)) var(--hud-mono); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.hud-end-button:hover { background: rgb(127 187 255 / 30%); }
+.hud-end-button:focus-visible { outline: calc(1.5 * var(--u)) solid #fff; outline-offset: calc(1 * var(--u)); }
+.hud-end-button.is-quiet { flex: 0 0 auto; border-color: rgb(127 187 255 / 40%); background: transparent; color: var(--hud-dim); }
+.hud-end-button.is-quiet:hover { color: var(--hud); }
+
+/* Credits: a small button in the bottom-left corner, on the corner mark's diagonal (.hud-corner.bl, 12 from both edges):
+   the same 10 from its left and its bottom line. And the overlay listing every asset credit (credits.ts). */
+.hud-credits-button {
+  position: absolute;
+  bottom: calc(22 * var(--u));
+  left: calc(22 * var(--u));
+  z-index: 5;
+  pointer-events: auto;
+  padding: calc(3 * var(--u)) calc(8 * var(--u));
+  border: calc(1 * var(--u)) solid rgb(127 187 255 / 35%);
+  border-radius: calc(2 * var(--u));
+  background: rgb(0 20 50 / 45%);
+  color: var(--hud-dim);
+  font: calc(10 * var(--u)) var(--hud-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.hud-credits-button:hover, .hud-credits-button:focus-visible { color: var(--hud); border-color: var(--hud); }
+.hud-credits-link { display: block; margin: calc(12 * var(--u)) auto 0; padding: 0; border: 0; background: none; color: var(--hud-dim); font: calc(10.5 * var(--u)) var(--hud-mono); text-decoration: underline; cursor: pointer; }
+.hud-credits-link:hover { color: var(--hud); }
+.hud-credits { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgb(0 10 30 / 55%); pointer-events: auto; }
+.hud-credits-card {
+  width: min(calc(560 * var(--u)), calc(100% - 32px));
+  max-height: calc(100% - 64 * var(--u));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: calc(16 * var(--u)) calc(22 * var(--u));
+  border: calc(1 * var(--u)) solid var(--hud);
+  background: rgb(0 20 50 / 94%);
+  font-size: calc(11 * var(--u));
+  text-shadow: none;
+}
+.hud-credits-head { display: flex; align-items: center; justify-content: space-between; }
+.hud-credits-title { font: calc(15 * var(--u)) var(--hud-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--hud); }
+.hud-credits-close { padding: calc(2 * var(--u)) calc(8 * var(--u)); border: calc(1 * var(--u)) solid rgb(127 187 255 / 50%); border-radius: calc(2 * var(--u)); background: none; color: var(--hud); font: calc(10 * var(--u)) var(--hud-mono); text-transform: uppercase; cursor: pointer; }
+.hud-credits-group { margin: calc(12 * var(--u)) 0 calc(4 * var(--u)); font: calc(10 * var(--u)) var(--hud-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--hud-dim); }
+.hud-credits-list { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(3 * var(--u)); }
+.hud-credits-what { display: inline-block; min-width: calc(96 * var(--u)); color: var(--hud-dim); }
+.hud-credits a { color: var(--hud); }
+.hud-credits-note { margin: calc(2 * var(--u)) 0 0 calc(96 * var(--u)); color: rgb(255 255 255 / 70%); font-size: calc(10 * var(--u)); }

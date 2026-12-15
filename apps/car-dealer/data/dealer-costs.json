@@ -1,0 +1,989 @@
+[
+  {
+    "stockNumber": "SX10037",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 23380,
+    "reconditioningCost": 1130,
+    "minPrice": 25500
+  },
+  {
+    "stockNumber": "SX10074",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 25080,
+    "reconditioningCost": 1740,
+    "minPrice": 27900
+  },
+  {
+    "stockNumber": "SX10185",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 33770,
+    "reconditioningCost": 920,
+    "minPrice": 36100
+  },
+  {
+    "stockNumber": "SX10259",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 14470,
+    "reconditioningCost": 1040,
+    "minPrice": 16200
+  },
+  {
+    "stockNumber": "SX10333",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 96710,
+    "reconditioningCost": 1120,
+    "minPrice": 101800
+  },
+  {
+    "stockNumber": "SX10370",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 16330,
+    "reconditioningCost": 1320,
+    "minPrice": 18400
+  },
+  {
+    "stockNumber": "SX10407",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 10800,
+    "reconditioningCost": 4070,
+    "minPrice": 15500
+  },
+  {
+    "stockNumber": "SX10518",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 25890,
+    "reconditioningCost": 1200,
+    "minPrice": 28200
+  },
+  {
+    "stockNumber": "SX10555",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 13660,
+    "reconditioningCost": 670,
+    "minPrice": 15000
+  },
+  {
+    "stockNumber": "SX10666",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 119200,
+    "reconditioningCost": 490,
+    "minPrice": 124500
+  },
+  {
+    "stockNumber": "SX10740",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 15020,
+    "reconditioningCost": 980,
+    "minPrice": 16700
+  },
+  {
+    "stockNumber": "SX10851",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 14200,
+    "reconditioningCost": 1150,
+    "minPrice": 16000
+  },
+  {
+    "stockNumber": "SX10888",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 23520,
+    "reconditioningCost": 1130,
+    "minPrice": 25700
+  },
+  {
+    "stockNumber": "SX10925",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 14910,
+    "reconditioningCost": 2920,
+    "minPrice": 18600
+  },
+  {
+    "stockNumber": "SX10999",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 18570,
+    "reconditioningCost": 650,
+    "minPrice": 19600
+  },
+  {
+    "stockNumber": "SX11073",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 11390,
+    "reconditioningCost": 2150,
+    "minPrice": 14100
+  },
+  {
+    "stockNumber": "SX11147",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 73470,
+    "reconditioningCost": 610,
+    "minPrice": 77100
+  },
+  {
+    "stockNumber": "SX11184",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 18850,
+    "reconditioningCost": 2190,
+    "minPrice": 21900
+  },
+  {
+    "stockNumber": "SX11258",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 21500,
+    "reconditioningCost": 980,
+    "minPrice": 23400
+  },
+  {
+    "stockNumber": "SX11517",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 19560,
+    "reconditioningCost": 1470,
+    "minPrice": 21900
+  },
+  {
+    "stockNumber": "SX11554",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 11900,
+    "reconditioningCost": 1740,
+    "minPrice": 14200
+  },
+  {
+    "stockNumber": "SX11628",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 14080,
+    "reconditioningCost": 670,
+    "minPrice": 15400
+  },
+  {
+    "stockNumber": "SX11739",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 55210,
+    "reconditioningCost": 2850,
+    "minPrice": 60400
+  },
+  {
+    "stockNumber": "SX11776",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 28090,
+    "reconditioningCost": 990,
+    "minPrice": 30300
+  },
+  {
+    "stockNumber": "SX11924",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 22130,
+    "reconditioningCost": 770,
+    "minPrice": 23300
+  },
+  {
+    "stockNumber": "SX11998",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 15300,
+    "reconditioningCost": 840,
+    "minPrice": 16800
+  },
+  {
+    "stockNumber": "SX12146",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 12030,
+    "reconditioningCost": 1170,
+    "minPrice": 13800
+  },
+  {
+    "stockNumber": "SX12220",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 19400,
+    "reconditioningCost": 620,
+    "minPrice": 20900
+  },
+  {
+    "stockNumber": "SX12405",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 14300,
+    "reconditioningCost": 2680,
+    "minPrice": 17700
+  },
+  {
+    "stockNumber": "SX12442",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 21590,
+    "reconditioningCost": 2670,
+    "minPrice": 25300
+  },
+  {
+    "stockNumber": "SX12479",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 16010,
+    "reconditioningCost": 1190,
+    "minPrice": 17900
+  },
+  {
+    "stockNumber": "SX12590",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 14330,
+    "reconditioningCost": 3880,
+    "minPrice": 19000
+  },
+  {
+    "stockNumber": "SX12627",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 18680,
+    "reconditioningCost": 1660,
+    "minPrice": 21200
+  },
+  {
+    "stockNumber": "SX12664",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 24220,
+    "reconditioningCost": 840,
+    "minPrice": 26100
+  },
+  {
+    "stockNumber": "SX12701",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 24110,
+    "reconditioningCost": 980,
+    "minPrice": 26100
+  },
+  {
+    "stockNumber": "SX12738",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 18240,
+    "reconditioningCost": 750,
+    "minPrice": 19800
+  },
+  {
+    "stockNumber": "SX12775",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 12890,
+    "reconditioningCost": 790,
+    "minPrice": 13700
+  },
+  {
+    "stockNumber": "SX12812",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 9140,
+    "reconditioningCost": 3200,
+    "minPrice": 12900
+  },
+  {
+    "stockNumber": "SX12849",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 58840,
+    "reconditioningCost": 960,
+    "minPrice": 62200
+  },
+  {
+    "stockNumber": "SX12960",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 20280,
+    "reconditioningCost": 1480,
+    "minPrice": 22700
+  },
+  {
+    "stockNumber": "SX12997",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 26210,
+    "reconditioningCost": 630,
+    "minPrice": 28000
+  },
+  {
+    "stockNumber": "SX13034",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 15050,
+    "reconditioningCost": 1120,
+    "minPrice": 16900
+  },
+  {
+    "stockNumber": "SX13145",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 28680,
+    "reconditioningCost": 2670,
+    "minPrice": 32700
+  },
+  {
+    "stockNumber": "SX13219",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 27410,
+    "reconditioningCost": 1260,
+    "minPrice": 29900
+  },
+  {
+    "stockNumber": "SX13256",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 30980,
+    "reconditioningCost": 2540,
+    "minPrice": 33600
+  },
+  {
+    "stockNumber": "SX13293",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 19660,
+    "reconditioningCost": 1550,
+    "minPrice": 22100
+  },
+  {
+    "stockNumber": "SX13330",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 17350,
+    "reconditioningCost": 2940,
+    "minPrice": 21200
+  },
+  {
+    "stockNumber": "SX13404",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 23750,
+    "reconditioningCost": 2210,
+    "minPrice": 27000
+  },
+  {
+    "stockNumber": "SX13589",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 35630,
+    "reconditioningCost": 1060,
+    "minPrice": 38200
+  },
+  {
+    "stockNumber": "SX13626",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 22120,
+    "reconditioningCost": 790,
+    "minPrice": 23900
+  },
+  {
+    "stockNumber": "SX13885",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 23290,
+    "reconditioningCost": 550,
+    "minPrice": 24800
+  },
+  {
+    "stockNumber": "SX13922",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 40500,
+    "reconditioningCost": 1850,
+    "minPrice": 44100
+  },
+  {
+    "stockNumber": "SX13959",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 32910,
+    "reconditioningCost": 530,
+    "minPrice": 34800
+  },
+  {
+    "stockNumber": "SX13996",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 20700,
+    "reconditioningCost": 900,
+    "minPrice": 22500
+  },
+  {
+    "stockNumber": "SX14070",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 34260,
+    "reconditioningCost": 1740,
+    "minPrice": 37500
+  },
+  {
+    "stockNumber": "SX14144",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 23210,
+    "reconditioningCost": 1030,
+    "minPrice": 25300
+  },
+  {
+    "stockNumber": "SX14181",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 30940,
+    "reconditioningCost": 1200,
+    "minPrice": 33500
+  },
+  {
+    "stockNumber": "SX14366",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 22470,
+    "reconditioningCost": 1120,
+    "minPrice": 24600
+  },
+  {
+    "stockNumber": "SX14551",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 82960,
+    "reconditioningCost": 1180,
+    "minPrice": 87600
+  },
+  {
+    "stockNumber": "SX14625",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 12870,
+    "reconditioningCost": 330,
+    "minPrice": 13800
+  },
+  {
+    "stockNumber": "SX14699",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 22470,
+    "reconditioningCost": 3300,
+    "minPrice": 26900
+  },
+  {
+    "stockNumber": "SX14773",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 14150,
+    "reconditioningCost": 1260,
+    "minPrice": 16100
+  },
+  {
+    "stockNumber": "SX14810",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 11880,
+    "reconditioningCost": 1980,
+    "minPrice": 14500
+  },
+  {
+    "stockNumber": "SX14847",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 18770,
+    "reconditioningCost": 730,
+    "minPrice": 20300
+  },
+  {
+    "stockNumber": "SX14884",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 33010,
+    "reconditioningCost": 2440,
+    "minPrice": 36900
+  },
+  {
+    "stockNumber": "SX14921",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 24600,
+    "reconditioningCost": 580,
+    "minPrice": 26200
+  },
+  {
+    "stockNumber": "SX14958",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 54340,
+    "reconditioningCost": 500,
+    "minPrice": 57100
+  },
+  {
+    "stockNumber": "SX14995",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 18600,
+    "reconditioningCost": 1090,
+    "minPrice": 20500
+  },
+  {
+    "stockNumber": "SX15069",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 15170,
+    "reconditioningCost": 720,
+    "minPrice": 16200
+  },
+  {
+    "stockNumber": "SX15180",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 33800,
+    "reconditioningCost": 1540,
+    "minPrice": 36800
+  },
+  {
+    "stockNumber": "SX15217",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 29980,
+    "reconditioningCost": 990,
+    "minPrice": 32300
+  },
+  {
+    "stockNumber": "SX15254",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 7640,
+    "reconditioningCost": 840,
+    "minPrice": 8900
+  },
+  {
+    "stockNumber": "SX15439",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 7640,
+    "reconditioningCost": 1110,
+    "minPrice": 9000
+  },
+  {
+    "stockNumber": "SX15772",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 37640,
+    "reconditioningCost": 870,
+    "minPrice": 40100
+  },
+  {
+    "stockNumber": "SX15846",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 10080,
+    "reconditioningCost": 1070,
+    "minPrice": 11600
+  },
+  {
+    "stockNumber": "SX15883",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 31330,
+    "reconditioningCost": 1710,
+    "minPrice": 34400
+  },
+  {
+    "stockNumber": "SX15920",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 24800,
+    "reconditioningCost": 2200,
+    "minPrice": 28100
+  },
+  {
+    "stockNumber": "SX15957",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 22300,
+    "reconditioningCost": 2360,
+    "minPrice": 25700
+  },
+  {
+    "stockNumber": "SX15994",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 17320,
+    "reconditioningCost": 1170,
+    "minPrice": 19300
+  },
+  {
+    "stockNumber": "SX16031",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 25060,
+    "reconditioningCost": 770,
+    "minPrice": 26900
+  },
+  {
+    "stockNumber": "SX16068",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 42330,
+    "reconditioningCost": 860,
+    "minPrice": 45000
+  },
+  {
+    "stockNumber": "SX16105",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 21380,
+    "reconditioningCost": 1730,
+    "minPrice": 24100
+  },
+  {
+    "stockNumber": "SX16142",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 23250,
+    "reconditioningCost": 850,
+    "minPrice": 25100
+  },
+  {
+    "stockNumber": "SX16216",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 34320,
+    "reconditioningCost": 1160,
+    "minPrice": 36900
+  },
+  {
+    "stockNumber": "SX16401",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 35050,
+    "reconditioningCost": 1040,
+    "minPrice": 36700
+  },
+  {
+    "stockNumber": "SX16438",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 21300,
+    "reconditioningCost": 880,
+    "minPrice": 23100
+  },
+  {
+    "stockNumber": "SX16549",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 23590,
+    "reconditioningCost": 1330,
+    "minPrice": 26000
+  },
+  {
+    "stockNumber": "SX16586",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 20370,
+    "reconditioningCost": 1140,
+    "minPrice": 22400
+  },
+  {
+    "stockNumber": "SX16660",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 18070,
+    "reconditioningCost": 560,
+    "minPrice": 19400
+  },
+  {
+    "stockNumber": "SX16734",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 45300,
+    "reconditioningCost": 2790,
+    "minPrice": 50100
+  },
+  {
+    "stockNumber": "SX16771",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 19780,
+    "reconditioningCost": 1610,
+    "minPrice": 22300
+  },
+  {
+    "stockNumber": "SX16956",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 17890,
+    "reconditioningCost": 1910,
+    "minPrice": 20600
+  },
+  {
+    "stockNumber": "SX17178",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 19980,
+    "reconditioningCost": 1420,
+    "minPrice": 22300
+  },
+  {
+    "stockNumber": "SX17215",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 26070,
+    "reconditioningCost": 2190,
+    "minPrice": 29400
+  },
+  {
+    "stockNumber": "SX17363",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 12200,
+    "reconditioningCost": 2590,
+    "minPrice": 15400
+  },
+  {
+    "stockNumber": "SX17474",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 21120,
+    "reconditioningCost": 1030,
+    "minPrice": 23100
+  },
+  {
+    "stockNumber": "SX17548",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 10120,
+    "reconditioningCost": 1120,
+    "minPrice": 11700
+  },
+  {
+    "stockNumber": "SX17622",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 35800,
+    "reconditioningCost": 1810,
+    "minPrice": 39200
+  },
+  {
+    "stockNumber": "SX17696",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 11690,
+    "reconditioningCost": 2620,
+    "minPrice": 14900
+  },
+  {
+    "stockNumber": "SX17733",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 17220,
+    "reconditioningCost": 810,
+    "minPrice": 18800
+  },
+  {
+    "stockNumber": "SX17807",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 35490,
+    "reconditioningCost": 500,
+    "minPrice": 37500
+  },
+  {
+    "stockNumber": "SX17844",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 12120,
+    "reconditioningCost": 1080,
+    "minPrice": 13800
+  },
+  {
+    "stockNumber": "SX17918",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 17700,
+    "reconditioningCost": 690,
+    "minPrice": 18400
+  },
+  {
+    "stockNumber": "SX17955",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 7360,
+    "reconditioningCost": 3730,
+    "minPrice": 11600
+  },
+  {
+    "stockNumber": "SX18029",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 6850,
+    "reconditioningCost": 1160,
+    "minPrice": 8500
+  },
+  {
+    "stockNumber": "SX18066",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 28550,
+    "reconditioningCost": 560,
+    "minPrice": 30300
+  },
+  {
+    "stockNumber": "SX18251",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 11950,
+    "reconditioningCost": 1730,
+    "minPrice": 14300
+  },
+  {
+    "stockNumber": "SX18436",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 23290,
+    "reconditioningCost": 900,
+    "minPrice": 25200
+  },
+  {
+    "stockNumber": "SX18473",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 14120,
+    "reconditioningCost": 520,
+    "minPrice": 14900
+  },
+  {
+    "stockNumber": "SX18510",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 20880,
+    "reconditioningCost": 2700,
+    "minPrice": 24600
+  },
+  {
+    "stockNumber": "SX20001",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 220600,
+    "reconditioningCost": 2900,
+    "minPrice": 232500
+  },
+  {
+    "stockNumber": "SX20002",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 194320,
+    "reconditioningCost": 5771,
+    "minPrice": 208100
+  },
+  {
+    "stockNumber": "SX20003",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 350410,
+    "reconditioningCost": 2704,
+    "minPrice": 367300
+  },
+  {
+    "stockNumber": "SX20004",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 200980,
+    "reconditioningCost": 4376,
+    "minPrice": 213600
+  },
+  {
+    "stockNumber": "SX20005",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 280280,
+    "reconditioningCost": 6194,
+    "minPrice": 290800
+  },
+  {
+    "stockNumber": "SX20006",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 194540,
+    "reconditioningCost": 3419,
+    "minPrice": 205900
+  },
+  {
+    "stockNumber": "SX20007",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 192040,
+    "reconditioningCost": 6478,
+    "minPrice": 198600
+  },
+  {
+    "stockNumber": "SX20008",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 205810,
+    "reconditioningCost": 5304,
+    "minPrice": 214300
+  },
+  {
+    "stockNumber": "SX20009",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 142270,
+    "reconditioningCost": 3220,
+    "minPrice": 147700
+  },
+  {
+    "stockNumber": "SX20010",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 238200,
+    "reconditioningCost": 4668,
+    "minPrice": 246600
+  },
+  {
+    "stockNumber": "SX20011",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 268140,
+    "reconditioningCost": 3928,
+    "minPrice": 283000
+  },
+  {
+    "stockNumber": "SX20012",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 89050,
+    "reconditioningCost": 2999,
+    "minPrice": 95800
+  },
+  {
+    "stockNumber": "SX20013",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 146450,
+    "reconditioningCost": 4646,
+    "minPrice": 157200
+  },
+  {
+    "stockNumber": "SX20014",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 124770,
+    "reconditioningCost": 5228,
+    "minPrice": 135200
+  },
+  {
+    "stockNumber": "SX20015",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 84070,
+    "reconditioningCost": 3211,
+    "minPrice": 87300
+  },
+  {
+    "stockNumber": "SX20016",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 180790,
+    "reconditioningCost": 3344,
+    "minPrice": 191500
+  },
+  {
+    "stockNumber": "SX20017",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 73230,
+    "reconditioningCost": 683,
+    "minPrice": 74000
+  },
+  {
+    "stockNumber": "SX20018",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 80370,
+    "reconditioningCost": 1488,
+    "minPrice": 83100
+  },
+  {
+    "stockNumber": "SX20019",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 64900,
+    "reconditioningCost": 1459,
+    "minPrice": 69100
+  },
+  {
+    "stockNumber": "SX20020",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 37710,
+    "reconditioningCost": 1056,
+    "minPrice": 38800
+  },
+  {
+    "stockNumber": "SX20021",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 43260,
+    "reconditioningCost": 1266,
+    "minPrice": 45200
+  },
+  {
+    "stockNumber": "SX20022",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 73540,
+    "reconditioningCost": 1117,
+    "minPrice": 75800
+  },
+  {
+    "stockNumber": "SX20023",
+    "acquiredFrom": "Trade-in",
+    "acquisitionCost": 35820,
+    "reconditioningCost": 1143,
+    "minPrice": 37000
+  },
+  {
+    "stockNumber": "SX20024",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 41850,
+    "reconditioningCost": 1211,
+    "minPrice": 44800
+  },
+  {
+    "stockNumber": "SX20025",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 30530,
+    "reconditioningCost": 919,
+    "minPrice": 32800
+  },
+  {
+    "stockNumber": "SX20026",
+    "acquiredFrom": "Private Purchase",
+    "acquisitionCost": 24790,
+    "reconditioningCost": 837,
+    "minPrice": 26700
+  },
+  {
+    "stockNumber": "SX20027",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 26220,
+    "reconditioningCost": 539,
+    "minPrice": 27900
+  },
+  {
+    "stockNumber": "SX20028",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 34320,
+    "reconditioningCost": 1623,
+    "minPrice": 36500
+  },
+  {
+    "stockNumber": "SX20029",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 25290,
+    "reconditioningCost": 1881,
+    "minPrice": 27200
+  },
+  {
+    "stockNumber": "SX20030",
+    "acquiredFrom": "Lease Return",
+    "acquisitionCost": 48260,
+    "reconditioningCost": 1293,
+    "minPrice": 49600
+  },
+  {
+    "stockNumber": "SX20031",
+    "acquiredFrom": "Auction",
+    "acquisitionCost": 27510,
+    "reconditioningCost": 513,
+    "minPrice": 29200
+  }
+]

@@ -1,0 +1,2597 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..700&display=swap");
+
+/* Insuriox's claims line, filling the window: a modern fintech look.
+   Built from the brand's two blues, navy #1E3A5F and blue #3B82C4; every
+   other blue, grey tint and shadow comes from them (only green, amber and
+   red keep their meaning). White throughout, white bar included; soft blue
+   gradients behind the start and verify screens; cards with hairlines and
+   soft shadows, filled inputs, big tight type, pills. The call runs along
+   the top. Scoped to .ins so the shared Soniox
+   header and the DebugPanel keep their look; resets use :where() so they
+   never outrank a component class. What the assistant filled in gets a light
+   blue highlighter. */
+.ins {
+  --navy: #1e3a5f;
+  --navy-deep: #12253f;
+  --navy-ink: #0b1828;
+  --accent: #3b82c4;
+  --accent-hover: #326ca6;
+  --accent-bright: #6aa6dc;
+  --accent-soft: #eaf2fa;
+  --ink: #0e1b2c;
+  --muted: #5d6d82;
+  --subtle: #8e9bad;
+  --line: #e5e9ef;
+  --canvas: #ffffff;
+  --tint: #f5f8fc;
+  --fill: #eef2f7;
+  --fill-hover: #e6ebf2;
+  --card: #ffffff;
+  --success: #0f8a5f;
+  --success-soft: #e2f5ec;
+  --warn: #b06a00;
+  --warn-soft: #fff2dc;
+  --error: #d1342a;
+  --error-soft: #fdecea;
+  --marker: #c4daee;
+  --marker-soft: #edf4fb;
+  --call: #16a36d;
+  --call-hover: #11905f;
+  --radius-xl: 28px;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow: 0 0 0 1px rgb(30 58 95 / 0.07), 0 1px 2px rgb(30 58 95 / 0.04), 0 8px 24px -8px rgb(30 58 95 / 0.1);
+  --shadow-lift: 0 0 0 1px rgb(30 58 95 / 0.07), 0 2px 6px rgb(30 58 95 / 0.05), 0 24px 56px -20px rgb(30 58 95 / 0.24);
+  --ring: 0 0 0 4px rgb(59 130 196 / 0.16);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The screens' content stays in a centred column this wide; backgrounds run full width. */
+  --content: 1200px;
+  --font: "Geist", var(--sx-font);
+  --mono: "Geist Mono", var(--sx-mono);
+  color-scheme: light;
+  display: flex;
+  flex-direction: column;
+  height: var(--sx-app-h);
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 15px / 1.5 var(--sx-font);
+}
+
+:where(.ins) :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.ins) :where(h1, h2, h3, p, dl, dd, ol, ul) {
+  margin: 0;
+}
+
+:where(.ins) :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ins svg {
+  flex: none;
+}
+
+.spin {
+  animation: ins-spin 0.9s linear infinite;
+}
+
+@keyframes ins-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── The app: the whole window below the shared header ──────────────────── */
+
+.ins-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.ins-display {
+  font-family: var(--font);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.ins-body {
+  flex: 1;
+  min-height: 0;
+  background: var(--canvas);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ins-body.has-assist {
+  grid-template-columns: minmax(0, 1fr) 384px;
+}
+
+.ins-screen {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ins-problem {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  max-width: calc(100% - 48px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lift);
+  transform: translateX(-50%);
+  animation: ins-toast 0.35s var(--ease) both;
+}
+
+/* Test details, in a strip along the bottom of the window. */
+.ins-hints {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--tint);
+  font-family: var(--font);
+}
+
+.ins-hints-title {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ins-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.ins-hint:hover {
+  box-shadow: 0 0 0 1px #cfd7e2, 0 2px 6px -2px rgb(30 58 95 / 0.12);
+  color: var(--ink);
+}
+
+.ins-hint strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ins-hint code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
+.ins-hint svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+}
+
+/* ── The call bar ───────────────────────────────────────────────────────── */
+
+.bar {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  height: 72px;
+  padding: 0 20px;
+  background: #fff;
+  box-shadow: 0 1px 0 var(--line);
+  color: var(--ink);
+}
+
+.bar-brand {
+  justify-self: start;
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+/* No call: the call button sits in the pill where the controls would be. */
+.bar-call .bar-dial {
+  height: 40px;
+  margin-left: 26px;
+  padding: 0 18px 0 14px;
+  font-size: 14.5px;
+  animation: none;
+}
+
+.bar-call .bar-dial svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The call, as one pill: who, how long, and its controls. */
+.bar-call {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  animation: ins-page 0.3s var(--ease);
+}
+
+.bar-controls {
+  display: flex;
+  gap: 6px;
+  margin-left: 26px;
+}
+
+.bar-control {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(30 58 95 / 0.12);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bar-control svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bar-control:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+
+/* Muted: the button says so. */
+.bar-control.is-on,
+.bar-control.is-on:hover:not(:disabled) {
+  background: var(--ink);
+  color: #fff;
+}
+
+.bar-control.is-end {
+  background: #e0362c;
+  color: #fff;
+  box-shadow: 0 4px 12px -4px rgb(224 54 44 / 0.6);
+}
+
+.bar-control.is-end:hover {
+  background: #c92e25;
+}
+
+.bar-control:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.bar-avatar img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.bar-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(30 58 95 / 0.12);
+}
+
+.bar-call.is-live .bar-avatar::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--fill);
+  background: var(--call);
+}
+
+.bar-call.is-speaking .bar-avatar {
+  animation: ins-pulse 1.6s ease-out infinite;
+}
+
+.bar-who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.bar-who strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.bar-who > span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.bar-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-call.is-connecting .bar-avatar,
+.bar-call.is-reconnecting .bar-avatar {
+  animation: ins-blink 1.2s ease-in-out infinite;
+}
+
+.bar-dial {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 22px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--call);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 8px 20px -10px rgb(22 163 109 / 0.7);
+  transition: background 0.15s ease, transform 0.2s var(--ease);
+  animation: ins-page 0.4s ease;
+}
+
+.bar-dial:hover {
+  background: var(--call-hover);
+  transform: translateY(-1px);
+}
+
+.bar-dial svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bar-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.bar-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bar-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.bar-button:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+
+.bar-button.is-on,
+.bar-button.is-on:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.bar-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@keyframes ins-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(59 130 196 / 0.45); }
+  100% { box-shadow: 0 0 0 12px rgb(59 130 196 / 0); }
+}
+
+@keyframes ins-blink {
+  50% { opacity: 0.45; }
+}
+
+/* ── The start screen: white, on a soft blue gradient ──────────────────── */
+
+.home {
+  flex: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  align-items: center;
+  gap: 48px;
+  padding: 40px max(84px, calc((100% - var(--content)) / 2 + 84px)) 48px max(80px, calc((100% - var(--content)) / 2 + 40px));
+  overflow: hidden;
+  background:
+    radial-gradient(55% 70% at 80% 50%, rgb(59 130 196 / 0.28), transparent 70%),
+    radial-gradient(40% 50% at 100% 0%, rgb(30 58 95 / 0.14), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgb(59 130 196 / 0.16), transparent 70%),
+    radial-gradient(40% 40% at 10% 0%, rgb(59 130 196 / 0.08), transparent 70%),
+    var(--canvas);
+}
+
+.home-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.home-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 26px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 2px 8px -2px rgb(30 58 95 / 0.08);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.home-eyebrow i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--call);
+  box-shadow: 0 0 0 4px rgb(22 163 109 / 0.16);
+}
+
+.home-title {
+  max-width: 12ch;
+  color: var(--ink);
+  font-size: 60px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.home-lead {
+  max-width: 40ch;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.home-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 38px;
+  padding: 8px 22px 8px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 18px 36px -14px rgb(59 130 196 / 0.7);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s ease;
+}
+
+.home-main:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 24px 44px -14px rgb(59 130 196 / 0.75);
+}
+
+.home-main:active {
+  transform: translateY(0);
+}
+
+.home-main-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.home-main-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.home-main-arrow {
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  transition: transform 0.2s var(--ease);
+}
+
+.home-main:hover .home-main-arrow {
+  transform: translateX(3px);
+}
+
+.home-error {
+  max-width: 44ch;
+  margin-top: 18px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--error-soft);
+  color: var(--error);
+  font-size: 14.5px;
+}
+
+/* The vignette: a sentence turning into a claim, on a loop. What the caller
+   said sits over the form's top right; their policy card, tilted in 3D, rests
+   on its bottom left corner. The form keeps room at its foot so the card
+   never hides a field. */
+.vignette {
+  position: relative;
+  margin: 0;
+}
+
+.vignette-card {
+  position: absolute;
+  z-index: 3;
+  left: -112px;
+  bottom: -110px;
+  transform: perspective(1100px) rotateX(7deg) rotateY(-8deg) rotateZ(-2deg) scale(0.8);
+  transform-origin: center;
+}
+
+.vignette-card .policy-card {
+  margin: 0;
+  transform: none;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.3) inset,
+    -18px 40px 60px -20px rgb(30 58 95 / 0.5),
+    -4px 10px 20px -6px rgb(30 58 95 / 0.25);
+}
+
+/* Light catching the card's surface. */
+.vignette-card .policy-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.22) 45%, transparent 60%);
+  pointer-events: none;
+}
+
+/* What the caller said, over the form's top right. */
+.vignette-said {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 340px;
+  margin: 0 -32px 0 auto;
+  padding: 16px 18px;
+  border-radius: 22px 22px 6px 22px;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 20px 40px -16px rgb(59 130 196 / 0.7);
+}
+
+.vignette-said p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* Who's speaking: the caller. */
+.vignette-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.vignette-avatar svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vignette-form {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin-top: -14px;
+  padding: 34px 16px 112px;
+  border-radius: var(--radius-xl);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgb(30 58 95 / 0.06), 0 40px 80px -28px rgb(30 58 95 / 0.35);
+}
+
+.vignette-field {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.vignette-field span {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.vignette-field strong {
+  min-height: 1.45em;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  animation: vignette-type 9s var(--ease) infinite;
+  animation-delay: calc(var(--i) * 0.55s);
+}
+
+/* The highlighter sweeps in behind each value as it's written. */
+.vignette-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--marker);
+  transform-origin: left;
+  animation: vignette-mark 9s var(--ease) infinite;
+  animation-delay: calc(var(--i) * 0.55s);
+}
+
+@keyframes vignette-type {
+  0%, 12% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  22%, 86% { clip-path: inset(0 0 0 0); opacity: 1; }
+  94%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+
+@keyframes vignette-mark {
+  0%, 12% { transform: scaleX(0); opacity: 0.9; }
+  22%, 40% { transform: scaleX(1); opacity: 0.9; }
+  60%, 86% { transform: scaleX(1); opacity: 0.35; }
+  94%, 100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s var(--ease), box-shadow 0.15s ease;
+}
+
+.button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button--primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 24px -12px rgb(59 130 196 / 0.8);
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.button--call {
+  background: var(--call);
+  color: #fff;
+}
+
+.button--call:hover:not(:disabled) {
+  background: var(--call-hover);
+}
+
+/* ── The claim: header and accordion ────────────────────────────────────── */
+
+.claim {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px max(20px, calc((100% - var(--content)) / 2)) 20px;
+  background: linear-gradient(180deg, #f6f9fd 0%, var(--canvas) 30%);
+}
+
+.claim-top {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 6px 16px;
+}
+
+.claim-kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.claim-title {
+  color: var(--ink);
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.claim-progress {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.claim-progress strong {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.claim-progress-bar {
+  display: block;
+  width: 200px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.claim-progress-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--navy), var(--accent));
+  transition: width 0.6s var(--ease);
+}
+
+.acc {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-item {
+  flex: 0 0 76px;
+  min-width: 0;
+  display: flex;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: flex 0.45s cubic-bezier(0.3, 0.8, 0.2, 1), box-shadow 0.2s ease;
+}
+
+.acc-item.is-open {
+  flex: 1 1 0;
+  box-shadow: var(--shadow-lift);
+}
+
+/* A closed step: a strip with its number on top and its count below. */
+.acc-strip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.acc-strip:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+.acc-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+
+.acc-ring > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.acc-ring-track,
+.acc-ring-fill {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.acc-ring-track {
+  stroke: var(--line);
+}
+
+.acc-ring-fill {
+  stroke: var(--warn);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s var(--ease), stroke 0.3s ease;
+}
+
+/* Every answer in, waiting for the caller's confirmation. */
+.acc-ring.is-full .acc-ring-fill {
+  stroke: var(--accent);
+}
+
+.acc-ring.is-done .acc-ring-fill {
+  stroke: var(--success);
+}
+
+.acc-ring-num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.acc-ring.is-active .acc-ring-num {
+  background: var(--navy);
+  color: #fff;
+}
+
+.acc-ring.is-done .acc-ring-num {
+  background: var(--success);
+  color: #fff;
+}
+
+.acc-strip:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.acc-strip:hover:not(:disabled) .acc-ring-num {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.acc-strip:hover:not(:disabled) .acc-ring.is-done .acc-ring-num {
+  background: var(--success);
+  color: #fff;
+}
+
+.acc-count {
+  color: var(--warn);
+  font-size: 13.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.acc-count.is-done {
+  color: var(--success);
+}
+
+/* The open step. */
+.acc-panel {
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: ins-page 0.4s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
+@keyframes ins-page {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.acc-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 14px 22px 10px 18px;
+}
+
+.acc-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.acc-head .acc-count {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+}
+
+.acc-head .acc-count.is-done {
+  background: var(--success-soft);
+}
+
+.acc-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  padding: 0 10px 10px;
+}
+
+.acc-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 16px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.acc-left {
+  flex: 1;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+/* ── Sections and fields ────────────────────────────────────────────────── */
+
+/* Each section is a group of its own: a soft tile inside the step. */
+.section {
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  transition: background 0.2s ease;
+}
+
+.section:not(.is-folded) {
+  background: var(--tint);
+}
+
+.section.is-folded {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.section:last-of-type {
+  margin-bottom: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The header row: the fold button, and for a section behind a checkbox, the checkbox. */
+.section-bar {
+  display: flex;
+  align-items: center;
+}
+
+.section-gate {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-right: 12px;
+  padding: 7px 14px 7px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.section-gate .checkbox {
+  width: 18px;
+  height: 18px;
+}
+
+.section-gate.is-spot {
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 4px rgb(59 130 196 / 0.4);
+}
+
+/* Shut until its checkbox is ticked. */
+.section-head:disabled {
+  cursor: default;
+}
+
+.section-head:disabled:hover {
+  background: none;
+}
+
+.section.is-off .section-title,
+.section.is-off .section-chevron {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.section-off-note {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.section-head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 16px 10px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-head:hover {
+  background: rgb(30 58 95 / 0.03);
+}
+
+/* The chevron in a small round button. */
+.section-chevron {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--muted);
+  transition: transform 0.25s ease;
+}
+
+.section.is-folded .section-chevron {
+  transform: rotate(-90deg);
+  background: var(--fill);
+  box-shadow: none;
+}
+
+.section-title {
+  flex: none;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.section-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.section-count {
+  margin-left: auto;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.section-count.is-done {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.section-count.is-optional {
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.section:not(.is-folded) .section-count.is-optional {
+  background: var(--card);
+}
+
+.section-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  padding: 0 14px 14px;
+  animation: ins-fold 0.25s ease;
+}
+
+@keyframes ins-fold {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.field {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  border-radius: var(--radius-sm);
+  transition: box-shadow 200ms ease;
+}
+
+.field--longtext,
+.field--multi,
+.field--check,
+.field[data-field="address"],
+.field[data-field="location"],
+.field[data-field="signature"] {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field-required {
+  color: var(--accent);
+}
+
+/* Behind an unticked checkbox: greyed out until it's ticked. */
+.field--off {
+  opacity: 0.45;
+}
+
+.field--off .control:disabled {
+  cursor: not-allowed;
+}
+
+/* On file from the verified policy: shown, not editable. */
+.field-lock {
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  vertical-align: -1px;
+  color: var(--subtle);
+}
+
+.field--locked .control:disabled {
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  opacity: 1;
+  cursor: default;
+}
+
+/* ── Verification, before the claim form ───────────────────────────────── */
+
+.verify {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  align-items: center;
+  gap: 56px;
+  padding: 40px max(80px, calc((100% - var(--content)) / 2 + 40px));
+  background:
+    radial-gradient(50% 60% at 18% 72%, rgb(59 130 196 / 0.16), transparent 70%),
+    radial-gradient(45% 55% at 100% 0%, rgb(30 58 95 / 0.07), transparent 70%),
+    var(--canvas);
+}
+
+.verify-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.verify-title {
+  max-width: 13ch;
+  color: var(--ink);
+  font-size: 44px;
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.verify-lead {
+  max-width: 38ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* The policy as a card, in the brand's blues. */
+.policy-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  height: 214px;
+  padding: 22px 24px;
+  border-radius: 22px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgb(106 166 220 / 0.55), transparent 60%),
+    linear-gradient(135deg, var(--navy) 0%, #2a5787 55%, var(--accent) 100%);
+  box-shadow: 0 30px 60px -24px rgb(30 58 95 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+.verify-policy {
+  margin-top: 34px;
+  transform: rotate(-3deg);
+  transition: transform 0.4s var(--ease);
+}
+
+.policy-card::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  bottom: -90px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 40px solid rgb(255 255 255 / 0.06);
+}
+
+.verify-policy.is-checking {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.policy-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.policy-card-top img {
+  width: 30px;
+  height: 33px;
+}
+
+.policy-card-top span {
+  color: rgb(255 255 255 / 0.75);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.policy-card-number {
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.policy-card-bottom {
+  display: flex;
+  gap: 32px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.policy-card-bottom span {
+  display: grid;
+}
+
+.policy-card-bottom small {
+  color: rgb(255 255 255 / 0.6);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.verify-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-lift);
+}
+
+.verify-fields {
+  display: grid;
+  gap: 10px;
+}
+
+.verify-error {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--error-soft);
+  color: var(--error);
+  font-size: 14px;
+}
+
+.verify-go {
+  margin-top: 20px;
+  min-height: 54px;
+  font-size: 16px;
+}
+
+/* ── Inputs ─────────────────────────────────────────────────────────────── */
+
+.field-control {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+.control {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 15.5px;
+  transition: box-shadow 0.15s ease, background 0.2s ease;
+}
+
+.control:hover {
+  background: var(--fill-hover);
+}
+
+.control:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--ring);
+}
+
+textarea.control {
+  resize: vertical;
+}
+
+.mono {
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.mono::placeholder {
+  font-family: var(--font);
+  letter-spacing: 0;
+}
+
+.field--agent .field-control {
+  border-radius: var(--radius-sm);
+  background: var(--marker-soft);
+}
+
+.field--agent .control {
+  background: transparent;
+}
+
+.field-marker {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(var(--marker), var(--marker)) left / 0% 100% no-repeat;
+  animation: sweep 900ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes sweep {
+  60% {
+    background-size: 100% 100%;
+    opacity: 1;
+  }
+  to {
+    background-size: 100% 100%;
+    opacity: 0;
+  }
+}
+
+/* A boxed field: label and input share one filled box, like the fields in the start screen's vignette. */
+.field--boxed {
+  gap: 1px;
+  padding: 10px 16px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  isolation: isolate;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease, background 0.2s ease;
+}
+
+/* On the canvas-coloured verify card the boxes are filled instead. */
+.verify .field--boxed {
+  background: var(--fill);
+  box-shadow: none;
+}
+
+.field--boxed:hover {
+  box-shadow: inset 0 0 0 1px #cfd7e2;
+}
+
+.verify .field--boxed:hover {
+  background: var(--fill-hover);
+  box-shadow: none;
+}
+
+.field--boxed:focus-within:not(.field--spot),
+.verify .field--boxed:focus-within:not(.field--spot) {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--ring);
+}
+
+.field--boxed .field-label {
+  font-size: 12.5px;
+}
+
+/* The marker sweep covers the whole box, not just the input. */
+.field--boxed .field-control {
+  position: static;
+  z-index: auto;
+  isolation: auto;
+  background: none;
+}
+
+.field--boxed .control,
+.field--boxed .control:hover,
+.field--boxed .control:focus {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+
+.field--boxed .control.mono {
+  letter-spacing: 0.05em;
+}
+
+.field--boxed .control::placeholder {
+  color: var(--subtle);
+  font-weight: 400;
+}
+
+/* A native select insets its text; pull it back in line with the label. */
+.field--boxed select.control {
+  width: calc(100% + 4px);
+  margin-left: -4px;
+}
+
+.field--boxed select.control:has(option[value=""]:checked) {
+  color: var(--subtle);
+  font-weight: 400;
+}
+
+/* An empty date shows its mask like a placeholder, not like a value. */
+.field--boxed input[type="date"][value=""] {
+  color: var(--subtle);
+  font-weight: 400;
+}
+
+.field--boxed.field--locked,
+.field--boxed.field--locked:hover {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.section:not(.is-folded) .field--boxed.field--locked {
+  background: rgb(255 255 255 / 0.5);
+}
+
+.field--boxed.field--agent,
+.field--boxed.field--agent:hover {
+  background: var(--marker-soft);
+  box-shadow: inset 0 0 0 1px var(--marker);
+}
+
+.field--boxed.field--invalid,
+.field--boxed.field--invalid:hover {
+  box-shadow: inset 0 0 0 1.5px var(--error);
+}
+
+.field--boxed .yesno {
+  margin: 6px 0 1px;
+}
+
+.field--invalid .control {
+  box-shadow: inset 0 0 0 1.5px var(--error);
+}
+
+.field-error {
+  color: var(--error);
+  font-size: 13px;
+}
+
+/* A field the assistant is asking about. */
+.field--spot,
+.field--boxed.field--spot {
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 5px rgb(59 130 196 / 0.55);
+  animation: ins-ask 1.6s var(--ease) 2;
+}
+
+.field--spot .field-label {
+  color: var(--accent);
+}
+
+@keyframes ins-ask {
+  0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 5px rgb(59 130 196 / 0.55); }
+  50% { box-shadow: 0 0 0 8px var(--accent-soft), 0 0 0 9px rgb(59 130 196 / 0.25); }
+}
+
+/* A checkbox field: the box, then its label, on one line. */
+.field--check {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 14px;
+  padding: 16px 18px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+
+.field--check:has(:checked) {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.field--check .field-label {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.field--check .field-control {
+  grid-column: 1;
+  grid-row: 1;
+  padding-top: 1px;
+}
+
+.field--check.field--agent {
+  background: var(--marker-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.field--check .field-error {
+  grid-column: 1 / -1;
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Yes / no as a segmented control. */
+.yesno {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+
+.yesno-option {
+  position: relative;
+  min-width: 72px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 550;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.yesno-option:hover {
+  color: var(--ink);
+}
+
+.yesno-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.yesno-option:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.yesno-option:has(:checked) {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(30 58 95 / 0.25);
+}
+
+/* ── Damage diagram ─────────────────────────────────────────────────────── */
+
+/* The damage sketch sits on a fine dot grid, like an accident report's diagram box. */
+.car {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  padding: 18px 24px 18px 18px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle, rgb(30 58 95 / 0.12) 1px, transparent 1.3px) 0 0 / 16px 16px,
+    var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.car-svg {
+  flex: none;
+  width: 180px;
+  height: auto;
+}
+
+.car-front {
+  fill: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.car-wheel {
+  fill: var(--navy);
+}
+
+.car-mirror {
+  fill: #d3d8df;
+  stroke: var(--navy);
+  stroke-width: 1.5;
+}
+
+.car-body {
+  fill: #f6f8fb;
+}
+
+.car-area {
+  fill: transparent;
+  stroke: rgb(30 58 95 / 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  cursor: pointer;
+  transition: fill 0.15s ease;
+}
+
+.car-area:hover {
+  fill: rgb(59 130 196 / 0.14);
+}
+
+.car-area.is-hit {
+  fill: rgb(224 54 44 / 0.5);
+  stroke: rgb(209 52 42 / 0.6);
+  stroke-dasharray: none;
+}
+
+.car-area.is-hit:hover {
+  fill: rgb(224 54 44 / 0.65);
+}
+
+.car-glass {
+  fill: rgb(106 166 220 / 0.45);
+  pointer-events: none;
+}
+
+.car-line {
+  fill: none;
+  stroke: rgb(30 58 95 / 0.3);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.car-outline {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+.car-dot {
+  fill: #fff;
+  stroke: var(--error);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.car-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.car-help {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.car-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.car-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px 9px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.car-chip:hover {
+  background: var(--fill-hover);
+}
+
+.car-check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #c3ccd8;
+  color: #fff;
+}
+
+.car-chip.is-hit {
+  background: var(--error-soft);
+  color: #a3261d;
+  font-weight: 600;
+}
+
+.car-chip.is-hit .car-check {
+  background: var(--error);
+  box-shadow: none;
+}
+
+/* ── Filed ──────────────────────────────────────────────────────────────── */
+
+.filed {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  background: radial-gradient(60% 50% at 50% 30%, rgb(59 130 196 / 0.12), transparent 70%), var(--canvas);
+}
+
+.filed-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: ins-rise 0.6s var(--ease) both;
+}
+
+.filed-badge {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #fff;
+  box-shadow: 0 0 0 8px var(--success-soft), 0 18px 36px -12px rgb(15 138 95 / 0.6);
+  animation: ins-pop 0.6s var(--ease) both;
+}
+
+.filed-badge svg {
+  width: 32px;
+  height: 32px;
+}
+
+.filed h1 {
+  color: var(--ink);
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.filed-lead {
+  max-width: 46ch;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+/* The claim code as a card in the brand's blues: a main part and a stub, perforated between. */
+.filed-ticket {
+  --notch: 11px;
+  display: grid;
+  grid-template-columns: auto auto;
+  margin-top: 30px;
+  border-radius: 22px;
+  color: #fff;
+  background:
+    radial-gradient(80% 140% at 100% 0%, rgb(106 166 220 / 0.5), transparent 60%),
+    linear-gradient(120deg, var(--navy) 0%, #2a5787 55%, var(--accent) 100%);
+  box-shadow: 0 30px 60px -24px rgb(30 58 95 / 0.6);
+  text-align: left;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - 220px) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - 220px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  animation: ins-rise 0.6s var(--ease) 0.12s both;
+}
+
+.filed-ticket-main,
+.filed-ticket-stub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 22px 32px 24px;
+}
+
+.filed-ticket-logo {
+  align-self: flex-start;
+  height: 22px;
+  width: auto;
+  margin-bottom: 14px;
+}
+
+.filed-ticket-stub {
+  width: 220px;
+  justify-content: flex-end;
+  border-left: 2px dashed rgb(255 255 255 / 0.25);
+}
+
+.filed-ticket span {
+  color: rgb(255 255 255 / 0.65);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.filed-ticket-stub strong {
+  white-space: nowrap;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.filed .filed-code {
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+}
+
+/* What happens next, as the timeline it is. */
+.filed-next {
+  display: grid;
+  grid-template-columns: repeat(3, 230px);
+  gap: 12px;
+  margin-top: 36px;
+  padding: 0;
+  list-style: none;
+  counter-reset: next;
+  text-align: left;
+  animation: ins-rise 0.6s var(--ease) 0.24s both;
+}
+
+.filed-next li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 18px 20px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  counter-increment: next;
+}
+
+.filed-next li::before {
+  content: counter(next);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.filed-next li.is-now {
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--shadow);
+}
+
+.filed-next li.is-now::before {
+  background: var(--accent);
+  color: #fff;
+}
+
+.filed-next strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.filed-next span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@keyframes ins-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ins-toast {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes ins-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ── Text chat: the call as text, and typing ────────────────────────────── */
+
+.assist {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: -24px 0 48px -32px rgb(30 58 95 / 0.25);
+  animation: ins-slide 0.3s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
+@keyframes ins-slide {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.assist-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* During a call the header is the call's pill, moved here from the bar. */
+.assist-head.has-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+
+/* Beside the pill: close the chat, a plain grey round button. */
+.assist-close.is-chat-off {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+}
+
+.assist-head.has-pill .bar-call {
+  flex: 1;
+  animation: none;
+}
+
+.assist-head.has-pill .bar-controls {
+  margin-left: auto;
+}
+
+.assist-head > svg {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.assist-head h2 {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.assist-head p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.assist-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  cursor: pointer;
+}
+
+.assist-close:hover {
+  background: var(--fill-hover);
+}
+
+.assist-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.assist-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 16px;
+}
+
+.assist-empty {
+  margin: auto 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.assist-line {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.assist-line > span {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.65;
+}
+
+.assist-line.is-claire {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  background: var(--fill);
+}
+
+.assist-line.is-you {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.assist-line.is-hearing {
+  opacity: 0.6;
+}
+
+.assist-note {
+  align-self: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.assist-bar {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  /* Room on the right for the shared Debug tab, fixed at the window's edge. */
+  padding: 12px 76px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.assist-input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+}
+
+.assist-input:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--ring);
+}
+
+.assist-send {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.assist-send:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.assist-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.assist-send svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ins *,
+  .ins *::before,
+  .ins *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Narrower windows ────────────────────────────────────────────────────── */
+
+/* A tablet: the start and the verification stack, copy first. */
+@media (max-width: 1000px) {
+  .home,
+  .verify {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 40px;
+    padding: 48px 40px;
+  }
+
+  .vignette {
+    width: min(100%, 420px);
+    margin: 0 auto;
+  }
+}
+
+/* A phone: one column everywhere, the screens scroll, the steps stack, the chat covers
+   the screen, and the test details are one row that scrolls sideways. */
+@media (max-width: 767px) {
+  .ins-screen {
+    overflow-y: auto;
+  }
+
+  /* The bar: the logo, smaller, and the call's pill without the avatar. */
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    height: 64px;
+    padding: 0 12px 0 16px;
+  }
+
+  .bar > span:empty {
+    display: none;
+  }
+
+  .bar-brand {
+    height: 22px;
+  }
+
+  .bar-call {
+    gap: 8px;
+    height: 48px;
+    padding: 0 4px 0 14px;
+  }
+
+  .bar-call .bar-avatar {
+    display: none;
+  }
+
+  .bar-who {
+    white-space: nowrap;
+  }
+
+  .bar-who strong {
+    font-size: 13.5px;
+  }
+
+  .bar-who > span {
+    font-size: 12px;
+  }
+
+  .bar-call .bar-dial {
+    height: 40px;
+    margin-left: 4px;
+    padding: 0 14px 0 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .bar-controls {
+    margin-left: 4px;
+  }
+
+  /* The start. */
+  .home,
+  .verify {
+    gap: 32px;
+    padding: 32px 20px 40px;
+  }
+
+  .home-eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .home-title {
+    font-size: 40px;
+  }
+
+  .home-lead {
+    margin-top: 16px;
+    font-size: 16px;
+  }
+
+  .home-main {
+    margin-top: 28px;
+    font-size: 16px;
+  }
+
+  /* The vignette, without the policy card that rests on its corner. */
+  .vignette-card {
+    display: none;
+  }
+
+  .vignette-said {
+    width: auto;
+    max-width: 300px;
+    margin-right: 0;
+  }
+
+  .vignette-form {
+    padding-bottom: 16px;
+  }
+
+  /* The verification: the form straight after the intro; the card that mirrors it is left out. */
+  .verify-title {
+    font-size: 32px;
+  }
+
+  .verify-policy {
+    display: none;
+  }
+
+  .verify-card {
+    padding: 20px;
+  }
+
+  /* The claim: the title over its progress, the steps one above the other. */
+  .claim {
+    padding: 16px 12px 12px;
+  }
+
+  .claim-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin: 0 4px 12px;
+  }
+
+  .claim-title {
+    font-size: 22px;
+  }
+
+  .claim-progress {
+    justify-items: start;
+  }
+
+  .claim-progress-bar {
+    width: 100%;
+  }
+
+  .acc {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .acc-item {
+    flex: 0 0 auto;
+  }
+
+  .acc-item.is-open {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* A closed step: one row, its number and its count. */
+  .acc-strip {
+    flex-direction: row;
+    gap: 12px;
+    padding: 8px 16px 8px 10px;
+  }
+
+  .acc-ring {
+    width: 40px;
+    height: 40px;
+  }
+
+  .acc-ring-num {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  @keyframes ins-page {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .acc-head {
+    gap: 10px;
+    min-height: 0;
+    padding: 12px 14px 8px 10px;
+  }
+
+  .acc-title {
+    font-size: 18px;
+  }
+
+  .acc-scroll {
+    padding: 0 8px 8px;
+  }
+
+  .acc-foot {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px 12px;
+  }
+
+  .acc-left {
+    flex-basis: 100%;
+    font-size: 13px;
+  }
+
+  .acc-foot .button {
+    flex: 0 0 auto;
+    padding-inline: 22px;
+    white-space: nowrap;
+  }
+
+  .acc-foot .button:last-child {
+    flex: 1 1 auto;
+  }
+
+  /* A section that opens with a checkbox: the title on its row, the checkbox under it. */
+  .section-bar {
+    flex-wrap: wrap;
+  }
+
+  .section-head {
+    flex-basis: 100%;
+  }
+
+  .section-gate {
+    margin: 0 12px 12px 14px;
+    white-space: normal;
+  }
+
+  .section-fields {
+    padding: 0 10px 10px;
+  }
+
+  .car {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .car-svg {
+    width: 150px;
+  }
+
+  /* Filed: the ticket's stub under its main part, the next steps in a column. */
+  .filed {
+    justify-content: flex-start;
+    padding: 40px 16px;
+  }
+
+  .filed h1 {
+    font-size: 32px;
+  }
+
+  .filed-lead {
+    font-size: 16px;
+  }
+
+  .filed-ticket {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 360px;
+    mask: none;
+  }
+
+  .filed-ticket-main,
+  .filed-ticket-stub {
+    padding: 18px 22px;
+  }
+
+  .filed-ticket-stub {
+    width: auto;
+    border-left: 0;
+    border-top: 2px dashed rgb(255 255 255 / 0.25);
+  }
+
+  .filed-next {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 360px;
+  }
+
+  /* The text chat: over the screen, under the bar. */
+  .ins-body {
+    position: relative;
+  }
+
+  .ins-body.has-assist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .assist {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-left: 0;
+    box-shadow: none;
+  }
+
+  /* The test details: one row, scrolled sideways. */
+  .ins-hints {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 8px 12px;
+    scrollbar-width: none;
+  }
+
+  .ins-hints-title,
+  .ins-hint {
+    flex: none;
+    white-space: nowrap;
+  }
+}
