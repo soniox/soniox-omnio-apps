@@ -56,7 +56,8 @@ export default action({
           ask_now: "When would you like to fly, and is it one way or a return?",
           next: "Ask that (in your own words), unless they already gave the dates or said one way. Don't mention this check or that Soniox Air flies the route.",
         },
-        show: null,
+        // The search bar shows the route, ready for the dates.
+        show: { ...route, party, cabin: i.cabin, routeOnly: true as const },
       };
     }
     const r = s.search(sandbox, { ...route, date: i.date, returnDate: i.return_date, party, cabin: i.cabin });

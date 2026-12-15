@@ -12,7 +12,7 @@ import { DateField } from "./date-field.tsx";
 import { Picker, type PickerOption } from "./picker.tsx";
 import { TravelersField } from "./travelers-field.tsx";
 import { CabinIcon, CheckIcon, ChevronLeft, ChevronRight, HeadsetIcon, PlaneIcon, SeatIcon, SwapIcon, UserIcon } from "./icons.tsx";
-import { EMPTY, findFlight, formArgs, missingDetails, type Screen, type SearchForm } from "./screen.ts";
+import { EMPTY, findFlight, followAsked, formArgs, missingDetails, type Screen, type SearchForm } from "./screen.ts";
 import { TravelersForm } from "./travelers-form.tsx";
 import { ExtrasPanel, extrasCost } from "./extras.tsx";
 import { FlightCard, FlightLine, QuoteCard, SeatMapView } from "./ui.tsx";
@@ -59,20 +59,13 @@ export function Book({ screen, setScreen, act, tell, fail, onManage, onSupport, 
     setFormState(f);
     setScreen((s) => ({ ...s, searchForm: f }));
   };
-  // When the assistant searches, the search bar shows what it searched for.
+  // When the assistant looks something up (a route, the days, a search), the search bar shows it at once.
+  const asked = screen.asked;
   useEffect(() => {
-    if (search) {
-      setFormState({
-        from: search.from,
-        to: search.to,
-        roundTrip: Boolean(search.returnDate),
-        date: search.date,
-        returnDate: search.returnDate ?? "",
-        party: search.party,
-        cabin: search.cabin,
-      });
+    if (asked) {
+      setFormState((f) => followAsked(f, asked));
     }
-  }, [search]);
+  }, [asked]);
 
   const quote = screen.quote?.kind === "booking" ? screen.quote : null;
   // The quote's own flights win when the assistant quoted something not in the latest results.

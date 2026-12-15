@@ -51,11 +51,20 @@ export interface SearchShow {
   return: Flight[] | null;
 }
 
+/** A route checked without a date: the search bar shows it, nothing else changes. */
+export interface RouteShow {
+  from: Flight["from"];
+  to: Flight["to"];
+  party: Party;
+  cabin: "economy" | "business";
+  routeOnly: true;
+}
+
 /** What each action shows on screen (its `show` part). */
 export interface ShowByAction {
   airline_info: null;
-  /** Null when only the route was checked (no date yet). */
-  search_flights: SearchShow | null;
+  /** Only the route when it was checked without a date. */
+  search_flights: SearchShow | RouteShow;
   compare_days: { from: Flight["from"]; to: Flight["to"]; cabin: "economy" | "business"; party: Party; days: { date: string; flights: number; cheapestCents: number | null; cheapestDepart: string | null }[] };
   seat_map: { map: SeatMap; cabin: "economy" | "business"; suggestions: string[][] };
   choose_seats: { flightId: string; seats: string[] };

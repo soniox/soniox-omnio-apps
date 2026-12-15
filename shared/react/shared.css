@@ -64,7 +64,8 @@ input {
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 950;
+  /* Above the DebugPanel (1000), which ends where the bar starts: what opens from the bar, like the app picker, comes over it. */
+  z-index: 1002;
   display: flex;
   align-items: center;
   gap: 24px;

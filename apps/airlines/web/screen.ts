@@ -46,6 +46,16 @@ export interface SearchForm {
   cabin: Cabin;
 }
 
+/** The search bar's part of an assistant's lookup: the dates only on a search with one. */
+export type Asked = Pick<SearchForm, "from" | "to" | "party" | "cabin"> & { date?: string; returnDate?: string | null };
+
+/** The search bar after the assistant's lookup: what it looked up, the rest as it was. */
+export function followAsked(form: SearchForm, asked: Asked): SearchForm {
+  const { from, to, party, cabin, date, returnDate } = asked;
+
+  return { ...form, from, to, party, cabin, ...(date ? { date, roundTrip: Boolean(returnDate), returnDate: returnDate ?? "" } : {}) };
+}
+
 /** A search or booking in progress: the progress bar, and what the agents read of it. */
 export type Progress = { label: string; start: number; ms: number };
 
@@ -62,6 +72,8 @@ export interface Screen {
   searchForm: SearchForm | null;
   /** Prices day by day for a route (compare_days), shown above the results. */
   days: ShowByAction["compare_days"] | null;
+  /** What the assistant last looked up (a route, the days, a search): the search bar follows it (`followAsked`). */
+  asked: Asked | null;
   selection: { outbound: string | null; return: string | null };
   /** Which list the flight results show, and since when the return list has been on screen. */
   leg: "outbound" | "return";
@@ -95,6 +107,7 @@ export const EMPTY: Screen = {
   search: null,
   searchForm: null,
   days: null,
+  asked: null,
   selection: { outbound: null, return: null },
   leg: "outbound",
   returnShownAt: null,
@@ -244,10 +257,16 @@ export function applyAction<N extends ActionName>(s: Screen, name: N, show: Show
   }
   switch (name) {
     case "search_flights": {
+      if ("routeOnly" in show) {
+        const { from, to, party, cabin } = show;
+
+        return { ...s, searchForm: null, asked: { from, to, party, cabin } };
+      }
       const r = show as SearchShow;
 
       return {
         ...s,
+        asked: { from: r.from, to: r.to, party: r.party, cabin: r.cabin, date: r.date, returnDate: r.returnDate },
         tab: "book",
         bookView: "results",
         searchForm: null,
@@ -268,7 +287,11 @@ export function applyAction<N extends ActionName>(s: Screen, name: N, show: Show
       };
     }
     case "compare_days":
-      return { ...s, tab: "book", days: show as ShowByAction["compare_days"] };
+    {
+      const d = show as ShowByAction["compare_days"];
+
+      return { ...s, tab: "book", days: d, searchForm: null, asked: { from: d.from, to: d.to, party: d.party, cabin: d.cabin } };
+    }
     case "seat_map": {
       const m = show as NonNullable<Screen["seatMap"]>;
 

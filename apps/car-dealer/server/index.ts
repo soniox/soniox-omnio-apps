@@ -59,10 +59,8 @@ const plugin: FastifyPluginAsync = async (app) => {
       client_reference_id: req.visitorId,
       max_duration_ms: MAX_DURATION_MS,
     };
-    let fallback = "";
     const grant = await createInteraction(JENNA_VOICE ? { ...config, voice: JENNA_VOICE } : config).catch((e: unknown) => {
       if (e instanceof SonioxApiError && VOICE_ERRORS.has(e.errorType)) {
-        fallback = ` (Jenna's voice: ${e.errorType})`;
         app.log.warn(`car-dealer: Jenna's voice unavailable (${e.errorType}), using the preset voice`);
 
         return createInteraction(config);
@@ -70,11 +68,8 @@ const plugin: FastifyPluginAsync = async (app) => {
       throw e;
     });
     startCall(req.visitorId, grant.interaction_id);
-    // The voice actually used: the DebugPanel can pick another one.
-    const used = grant.details?.Voice;
-    const voice = JENNA_VOICE && used === JENNA_VOICE ? "Jenna (cloned voice)" : `${used ?? "preset"}${fallback}`;
 
-    return { ...grant, voice };
+    return grant;
   });
 
   // The customer tapped another term on the loan card: it becomes the plan on

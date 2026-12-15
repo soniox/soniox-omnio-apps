@@ -15,16 +15,16 @@ Demo apps built with [Soniox Omnio](https://soniox.com/omnio), showing how it fi
 
 ### Features
 
-| Path | Focus | Events | Typing | Screen | Always on | Resume | Actions | Recog&shy;nition |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [airlines](apps/airlines) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | 🟡 | ✅ |
-| [insurance](apps/insurance) | ✅ | ➖ | ✅ | ✅ | ➖ | ➖ | ➖ | ✅ |
-| [simple-garage](apps/simple-garage) | ✅ | ✅ | ➖ | ✅ | ✅ | ➖ | ➖ | ✅ |
-| [car-dealer](apps/car-dealer) | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ | ➖ | ✅ |
-| [phone-support](apps/phone-support) | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | ➖ |
-| [food-order](apps/food-order) | ➖ | ➖ | ➖ | ✅ | ➖ | ➖ | ➖ | ✅ |
+| Path | Focus | Events | Typing | Screen | Always on | Resume | Recog&shy;nition |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [airlines](apps/airlines) | ✅ | ✅ | ✅ | ✅ | ➖ | ✅ | ✅ |
+| [insurance](apps/insurance) | ✅ | ➖ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| [simple-garage](apps/simple-garage) | ✅ | ✅ | ➖ | ✅ | ✅ | ➖ | ✅ |
+| [car-dealer](apps/car-dealer) | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ | ✅ |
+| [phone-support](apps/phone-support) | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ |
+| [food-order](apps/food-order) | ➖ | ➖ | ➖ | ✅ | ➖ | ➖ | ✅ |
 
-✅ demonstrates it · 🟡 in part · 🚧 planned · ➖ doesn't
+✅ demonstrates it · ➖ doesn't
 
 - **Focus**: the agent knows what the person is pointing at or has selected.
 - **Events**: the app reports system events to the agent.
@@ -32,7 +32,6 @@ Demo apps built with [Soniox Omnio](https://soniox.com/omnio), showing how it fi
 - **Screen**: the agent can read what is on screen.
 - **Always on**: no call button or greeting; the agent stays silent on what the person does, and decides which system events to say aloud.
 - **Resume**: the app continues an ended interaction in a new one.
-- **Actions**: every tool result and event lists the actions possible right now, with their arguments, and why the others aren't (like HATEOAS). The rules stay in code, not in the agent's instructions.
 - **Recognition**: the app passes recognition context, telling Omnio which words to expect.
 
 ## Running

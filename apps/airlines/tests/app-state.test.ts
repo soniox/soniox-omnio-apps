@@ -8,7 +8,7 @@ import { AIRPORTS } from "../fixtures/airports.ts";
 import { AirlineService } from "../server/service.ts";
 import { addDays } from "../server/schedule.ts";
 import { appState, loadingState } from "../web/app-state.ts";
-import { applyAction, BLANK_TRAVELER, EMPTY, type Screen } from "../web/screen.ts";
+import { applyAction, BLANK_TRAVELER, EMPTY, followAsked, type Screen } from "../web/screen.ts";
 
 const START = Date.parse("2026-11-24T10:00:00Z");
 const TODAY = "2026-11-24";
@@ -113,3 +113,20 @@ test("the search bar the traveler set is read until it's searched", () => {
   assert.equal(appState(applyAction(set, "search_flights", r as never), "assistant").search_form, null);
 });
 
+
+test("the search bar follows each lookup of the assistant as it comes, not only the search with a date", () => {
+  const form = { from: "LHR", to: "JFK", roundTrip: false, date: addDays(TODAY, 7), returnDate: "", party: { adults: 1, children: 0, infants: 0 }, cabin: "economy" } as const;
+  const party = { adults: 2, children: 0, infants: 0 };
+  // The route checked without a date: the route, the travelers and the cabin; the date stays.
+  const checked = applyAction({ ...EMPTY, today: TODAY }, "search_flights", { from: "BUD", to: "ORD", party, cabin: "business", routeOnly: true } as never);
+  assert.equal(checked.search, null);
+  assert.deepEqual(followAsked(form, checked.asked!), { ...form, from: "BUD", to: "ORD", party, cabin: "business" });
+  // The days compared: the same.
+  const days = service.compareDays("v1", { from: "BUD", to: "ORD", startDate: addDays(TODAY, 38), endDate: addDays(TODAY, 44), party, cabin: "economy" } as never);
+  const compared = applyAction({ ...EMPTY, today: TODAY }, "compare_days", days as never);
+  assert.deepEqual(followAsked(form, compared.asked!), { ...form, from: "BUD", to: "ORD", party });
+  // A search with dates: the dates too.
+  const r = service.search("v1", { from: "BUD", to: "ORD", date: addDays(TODAY, 42), returnDate: addDays(TODAY, 49), party, cabin: "economy" } as never);
+  const searched = applyAction(compared, "search_flights", r as never);
+  assert.deepEqual(followAsked(form, searched.asked!), { from: "BUD", to: "ORD", roundTrip: true, date: addDays(TODAY, 42), returnDate: addDays(TODAY, 49), party, cabin: "economy" });
+});

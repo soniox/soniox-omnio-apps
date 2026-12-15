@@ -5,6 +5,7 @@ import { conversationPhase, type UseConversationReturn, useConversationAppStateV
 import { ArrowLeft, AudioLines, AudioWaveform, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Download, Settings as Gear, Wrench, X, ZoomIn, ZoomOut } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { trackDebugTab } from "./analytics.ts";
 import { debugRows, type DebugRow, feedOf, type FeedItem } from "./debug-feed.ts";
 import { type GroupedRow, groupRows } from "./debug-groups.ts";
 import { lanesOf, type Mark, notesOf, placeBars, placeMarks, placeNotes } from "./debug-lanes.ts";
@@ -549,6 +550,11 @@ function DebugPanelShown({ omnio }: { omnio: OmnioTarget }) {
     target.scrollIntoView({ block: tab === "state" ? "start" : "center" });
     target.focus({ preventScroll: true });
   }, [tab, open, focused]);
+
+  // Each tab the visitor looks at, as it comes into view: opening the panel counts for the tab it opens on.
+  useEffect(() => {
+    if (open) trackDebugTab(tab);
+  }, [open, tab]);
 
   // Zooming keeps what is in view in view.
   const zoomed = useRef(scale);

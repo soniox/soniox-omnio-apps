@@ -4,7 +4,7 @@
 //
 // Each app reports the one thing only it knows, that the visitor reached its goal, with
 // `trackGoal`, and passes its conversation to `useConversationTracking`. The showcase
-// itself reports which app was opened.
+// itself reports which app was opened, and the DebugPanel which of its tabs are looked at.
 import type { ConversationEndInfo, ConversationLogEntry } from "@soniox/client";
 import type { UseConversationReturn } from "@soniox/react";
 import type { PostHog } from "posthog-js";
@@ -55,6 +55,9 @@ const live: string[] = [];
 
 /** The visitor opened the app of this page. */
 export const trackAppOpened = (): void => track("showcase_app_opened");
+
+/** The visitor looked at a DebugPanel tab: opening the panel on it, picking it, or following a link to it. */
+export const trackDebugTab = (tab: string): void => track("showcase_debug_tab_opened", { tab });
 
 /**
  * The visitor reached what the app is for (a claim filed, an order paid), named by `goal`.

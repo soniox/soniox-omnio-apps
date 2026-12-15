@@ -101,19 +101,6 @@
   height: var(--sx-app-h);
 }
 
-.cd-voice {
-  color: var(--sx-muted);
-  font-size: 14px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  .cd-voice {
-    display: none;
-  }
-}
-
 .cd-stage {
   flex: 1;
   min-height: 0;

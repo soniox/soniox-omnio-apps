@@ -113,7 +113,6 @@ export default function CarDealer() {
   const [pickedTerm, setPickedTerm] = useState<PickedTerm | null>(null);
   const [visit, setVisit] = useState<Visit | null>(null);
   const [visitError, setVisitError] = useState<string | null>(null);
-  const [voice, setVoice] = useState<string | null>(null);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   // Tool calls can overlap, so each one builds on the latest cards and panel, not on the last render's.
@@ -174,13 +173,7 @@ export default function CarDealer() {
   const omnio = useConversation<InteractionGrant>({
     ...showcaseOptions,
     resumeOnConnectionLost: {},
-    getGrant: async (context) => {
-      // The backend adds the voice's name to the grant; a resumed call keeps its voice.
-      const grant = await api<InteractionGrant & { voice?: string }>("/interactions", resumeFields(context));
-      if (grant.voice) setVoice(grant.voice);
-
-      return grant;
-    },
+    getGrant: (context) => api<InteractionGrant>("/interactions", resumeFields(context)),
     toolHandlers: {
       ...Object.fromEntries(LOOKUPS.map((name) => [name, (args: unknown, call: ConversationToolCallContext) => runOnServer(name, args, call)])),
       ...Object.fromEntries(
@@ -468,9 +461,7 @@ export default function CarDealer() {
 
   return (
     <div className="cd">
-      <AppHeader title="Car dealer">
-        {voice && <span className="cd-voice">Voice: {voice}</span>}
-      </AppHeader>
+      <AppHeader title="Car dealer" />
       <div className="cd-stage">{body()}</div>
       <DebugPanel omnio={omnio} />
     </div>

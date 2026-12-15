@@ -237,7 +237,7 @@ export function Filter({ options, hidden, onChange }: { options: { id: string; l
 /** Links to the API reference of a message. */
 export function Docs({ links }: { links: DocLink[] }) {
   return links.map((link) => (
-    <a key={link.path} className="sx-debug-link" href={docHref(link)} target="_blank" rel="noreferrer" title={`${link.label} in the API reference`}>
+    <a key={link.path} className="sx-debug-link" href={docHref(link)} target="_blank" rel="noopener" title={`${link.label} in the API reference`}>
       {link.label}
       <ArrowUpRight aria-hidden />
     </a>

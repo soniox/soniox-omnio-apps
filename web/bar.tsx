@@ -8,6 +8,9 @@ import wordmark from "../shared/assets/soniox-wordmark-white.svg";
 import { setBarDebugSlot, setBarSlot } from "../shared/react/index.tsx";
 import { type AppEntry, AppIcon } from "./apps.tsx";
 
+/** Where the apps' code is public. */
+const REPO = "https://github.com/soniox/soniox-omnio-apps";
+
 type Props = {
   /** The apps this deployment has, as /api/apps lists them. */
   apps: AppEntry[];
@@ -16,6 +19,8 @@ type Props = {
 };
 
 export function Bar({ apps, current, unavailable }: Props) {
+  // In an app, its own folder; on the launcher, the whole repository.
+  const source = current ? `${REPO}/tree/main/apps/${current.path}` : REPO;
   return (
     <footer className="sx-bar">
       <a className="sx-bar-logo" href="https://soniox.com" target="_blank" rel="noreferrer" title="soniox.com">
@@ -30,6 +35,16 @@ export function Bar({ apps, current, unavailable }: Props) {
       </p>
       <div className="sx-bar-slot" ref={setBarSlot} />
       <nav className="sx-bar-nav" aria-label="Apps">
+        <a
+          className="sx-bar-home"
+          href={source}
+          target="_blank"
+          rel="noreferrer"
+          title={current ? `${current.title} on GitHub` : "The apps on GitHub"}
+          aria-label={current ? `${current.title} on GitHub` : "The apps on GitHub"}
+        >
+          <GitHubMark />
+        </a>
         <a className="sx-bar-home" href="/" title="All apps" aria-label="All apps" aria-current={current ? undefined : "page"}>
           <House aria-hidden />
         </a>
@@ -37,6 +52,15 @@ export function Bar({ apps, current, unavailable }: Props) {
         <div className="sx-bar-debug" ref={setBarDebugSlot} />
       </nav>
     </footer>
+  );
+}
+
+/** GitHub's mark (lucide has no brand icons). */
+function GitHubMark() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.3v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3" />
+    </svg>
   );
 }
 
