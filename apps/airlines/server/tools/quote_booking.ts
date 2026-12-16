@@ -7,18 +7,13 @@ const seats = z.array(z.strictObject({ flight_id: flightId, seats: z.array(z.str
 export default action({
   name: "quote_booking",
   description: md`
-    Price a new booking and show the review on screen: the flights, the travelers
-    and contact from the traveler form on screen, seats and the total. Fill the form
-    first with enter_travelers; if something is missing or wrong, the error says
-    what. Seats you don't pass are assigned side by side. Doesn't book anything.
+    Show the review and total for the current draft. Uses the selected flights,
+    cabin, travelers, contact, seats and extras directly from the app. Apply any
+    requested changes first. Unselected seats are assigned automatically.
+    Does not book anything.
   `,
-  // The assistant passes the flights and seats; the browser adds the travelers and contact from the form.
-  toolInput: z.strictObject({
-    outbound_flight_id: flightId,
-    return_flight_id: flightId.optional(),
-    cabin,
-    seats: seats.describe("Seats chosen per flight, in the order of the travelers on screen"),
-  }),
+  // The browser submits the same draft as a tap on Review trip.
+  toolInput: z.strictObject({}),
   input: z.strictObject({
     outbound_flight_id: flightId,
     return_flight_id: flightId.optional(),

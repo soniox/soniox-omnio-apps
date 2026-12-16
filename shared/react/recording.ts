@@ -386,6 +386,8 @@ export function conversationDetails(snapshot: BrowserConversationSnapshot, extra
   const ready = snapshot.ready;
   return {
     ...showcaseGrant(snapshot)?.details,
+    // A gateway in front of Omnio (phone-support's line) reports its interaction's details here.
+    ...(ready as { details?: Record<string, string> } | null)?.details,
     ...extra,
     ...(ready
       ? { Audio: `in ${ready.input_sample_rate ?? "auto"} Hz, out ${ready.output_sample_rate} Hz ${ready.output_format}` }

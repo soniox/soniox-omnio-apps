@@ -6,7 +6,9 @@ export default action({
   name: "airline_info",
   description: md`
     Soniox Air's facts: where it flies, the rules and the policy. The only source
-    for them; look a topic up before stating it. Topics: ${Object.keys(TOPICS).join(", ")}.
+    for them; look a topic up before stating it. what_can_change_in_this_app
+    is only for confirmed bookings, never for comparing flights in a draft.
+    Topics: ${Object.keys(TOPICS).join(", ")}.
   `,
   input: z.strictObject({
     topic: z.enum(Object.keys(TOPICS) as [Topic, ...Topic[]]),

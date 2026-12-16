@@ -24,15 +24,16 @@ function cheapest(out: Flight[], back: Flight[], c: "economy" | "business", part
 export default action({
   name: "search_flights",
   description: md`
-    Search Soniox Air flights and show them on the Book tab as numbered options.
+    Search Soniox Air flights for a new booking on the Book tab.
     Call it as soon as you hear where from and to, before asking anything else:
     without a date it only checks the route. Where there's no nonstop, it offers
     connections via a hub (one trip, one booking). For a round trip pass
     return_date; the return options are listed separately. Count travelers as
     adults, children and infants (ages in airline_info children_and_infants).
     Rules about travelers, dates and places are checked here: if it refuses, its
-    error says why. Re-run it whenever the traveler changes the route, dates,
-    travelers or cabin.
+    error says why. Re-run for changed route, dates, party counts or cabin.
+    A party change keeps available choices, existing travelers and extras;
+    check the result. To see the same options again use show_booking_step.
   `,
   input: z.strictObject({
     from: airport,
@@ -53,8 +54,7 @@ export default action({
       return {
         say: {
           route_ok: true,
-          ask_now: "When would you like to fly, and is it one way or a return?",
-          next: "Ask that (in your own words), unless they already gave the dates or said one way. Don't mention this check or that Soniox Air flies the route.",
+          next: "Ask only for missing travel dates and whether the trip is one way or return. Don't mention the route check.",
         },
         // The search bar shows the route, ready for the dates.
         show: { ...route, party, cabin: i.cabin, routeOnly: true as const },
@@ -64,7 +64,6 @@ export default action({
 
     return {
       say: {
-        shown_on_screen: true,
         outbound: r.outbound.map((f, n) => flightSay(f, r.cabin, r.party, n + 1)),
         ...(r.return ? { return: r.return.map((f, n) => flightSay(f, r.cabin, r.party, n + 1)) } : {}),
         ...(r.return ? { cheapest_round_trip: cheapest(r.outbound, r.return, r.cabin, r.party) } : {}),

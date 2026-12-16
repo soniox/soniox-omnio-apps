@@ -56,6 +56,12 @@ const live: string[] = [];
 /** The visitor opened the app of this page. */
 export const trackAppOpened = (): void => track("showcase_app_opened");
 
+/**
+ * The visitor followed the bar's link to the code on GitHub: from an app (`app` names it) to its
+ * folder, or from the launcher (`app` empty) to the whole repository.
+ */
+export const trackGitHubOpened = (): void => track("showcase_github_opened");
+
 /** The visitor looked at a DebugPanel tab: opening the panel on it, picking it, or following a link to it. */
 export const trackDebugTab = (tab: string): void => track("showcase_debug_tab_opened", { tab });
 
@@ -65,6 +71,14 @@ export const trackDebugTab = (tab: string): void => track("showcase_debug_tab_op
  * to the interaction connected then, if any.
  */
 export const trackGoal = (goal: string): void => track("showcase_goal_reached", { goal, interaction_id: live.at(-1) });
+
+/**
+ * The visitor took a step on the way to the goal, named by `step` (a fault fixed), with what
+ * says how far they got (`{ done: 2, total: 4 }`): where visitors stop short of the goal. It
+ * belongs to the interaction connected then, if any, like a goal.
+ */
+export const trackProgress = (step: string, properties: Record<string, string | number> = {}): void =>
+  track("showcase_progress", { ...properties, step, interaction_id: live.at(-1) });
 
 /**
  * Reports a conversation's interactions: each as it starts (a `start()` that connects, not

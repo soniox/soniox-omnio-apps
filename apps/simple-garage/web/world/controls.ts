@@ -32,6 +32,12 @@ export type Controls = {
   setPose(pose: Pose): void;
   /** Put the gaze somewhere without a mouse (tests, screenshots). */
   setGaze(x: number, y: number): void;
+  /**
+   * Whether a click may take the pointer for mouse-look (on at first). Off, a click leaves the
+   * pointer free, and a pointer already taken is given back: for what has to be clicked outside
+   * the view, such as the browser asking for the microphone.
+   */
+  setLockAllowed(allowed: boolean): void;
   dispose(): void;
 };
 
@@ -135,6 +141,7 @@ export function createControls(
   let crouching = false;
   let moving = false;
   let mouseLook = false;
+  let lockAllowed = true;
   let yaw = 0;
   let pitch = 0;
   /** Eye height above the ground. */
@@ -181,7 +188,7 @@ export function createControls(
     if (!mouseLook) gazeActive = false;
   };
   const onPointerDown = (e: PointerEvent) => {
-    if (mouseLook || e.button !== 0) return;
+    if (mouseLook || !lockAllowed || e.button !== 0) return;
     // Rejected (no user gesture, a sandboxed frame): the free pointer stays the gaze.
     void Promise.resolve(element.requestPointerLock()).catch(() => {});
   };
@@ -356,6 +363,10 @@ export function createControls(
       if (mouseLook) return; // the gaze is the middle of the view
       gazeNdc.set(x, y);
       gazeActive = true;
+    },
+    setLockAllowed(allowed) {
+      lockAllowed = allowed;
+      if (!allowed && document.pointerLockElement === element) document.exitPointerLock();
     },
     dispose() {
       element.removeEventListener("pointermove", onPointerMove);

@@ -75,9 +75,8 @@ export interface Screen {
   /** What the assistant last looked up (a route, the days, a search): the search bar follows it (`followAsked`). */
   asked: Asked | null;
   selection: { outbound: string | null; return: string | null };
-  /** Which list the flight results show, and since when the return list has been on screen. */
+  /** Which list the flight results show. */
   leg: "outbound" | "return";
-  returnShownAt: number | null;
   seatMap: { map: SeatMap; cabin: "economy" | "business"; suggestions: string[][] } | null;
   /** Seats picked per flight id, before the review. */
   seats: Record<string, string[]>;
@@ -110,7 +109,6 @@ export const EMPTY: Screen = {
   asked: null,
   selection: { outbound: null, return: null },
   leg: "outbound",
-  returnShownAt: null,
   seatMap: null,
   seats: {},
   names: [],
@@ -128,11 +126,6 @@ export const EMPTY: Screen = {
 };
 
 export const tabOfQuote = (q: Quote): Tab => (q.kind === "booking" ? "book" : q.kind === "rebook" ? "support" : "manage");
-
-/** Party size for name fields: from the current search. */
-export function sizeNames(names: Screen["names"], party: Party) {
-  return partyTypes(party).map((type, i) => ({ ...BLANK_TRAVELER, ...names[i], type }));
-}
 
 const has = (x: string) => x.trim().length > 0;
 
@@ -208,18 +201,39 @@ export function missingDetails(s: Pick<Screen, "names" | "contact" | "search">, 
   return out;
 }
 
-/** Extras sized to the party: no extra bags, children's meals for children, no insurance. */
-export function sizeExtras(party: Party): Screen["extras"] {
-  const types = partyTypes(party);
+/** Match by position within each type: a new adult goes before existing children. */
+function resizeParty(s: Screen, party: Party, keepExtras: boolean) {
+  const used = new Set<number>();
+  const extras: Screen["extras"] = { bags: [], meals: [], insurance: keepExtras && s.extras.insurance };
+  const names = partyTypes(party).map((type) => {
+    const i = s.names.findIndex((n, j) => n.type === type && !used.has(j));
+    if (i >= 0) used.add(i);
+    extras.bags.push(keepExtras ? s.extras.bags[i] ?? 0 : 0);
+    extras.meals.push((keepExtras ? s.extras.meals[i] : undefined) ?? (type === "child" ? "child" : "standard"));
+    return s.names[i] ?? { ...BLANK_TRAVELER, type };
+  });
 
-  return { bags: types.map(() => 0), meals: types.map((t) => (t === "child" ? "child" : "standard")), insurance: false };
+  return { names, extras };
 }
 
-/** The form and the extras, as quote_booking takes them. */
-export function formArgs(s: Pick<Screen, "names" | "contact" | "extras">) {
+export function available(r: SearchShow, leg: Screen["leg"], id: string | null) {
+  return r[leg]?.some((f) => f.flightId === id && f.status === "scheduled" && f.seatsLeft[r.cabin] >= r.passengers) ?? false;
+}
+
+/** Review exactly the draft on screen, whether requested by tap or voice. */
+export function bookingArgs(s: Screen) {
+  const { search, selection } = s;
+  if (s.booked || !search || !selection.outbound || (search.return && !selection.return)) return null;
+  const seats = [selection.outbound, selection.return]
+    .filter((id): id is string => !!id && s.seats[id]?.length === search.passengers)
+    .map((id) => ({ flight_id: id, seats: s.seats[id] }));
   const v = (x: string) => (has(x) ? x.trim() : null);
 
   return {
+    outbound_flight_id: selection.outbound,
+    ...(selection.return ? { return_flight_id: selection.return } : {}),
+    cabin: search.cabin,
+    ...(seats.length ? { seats } : {}),
     passengers: s.names.map((t, i) => ({
       first_name: t.firstName.trim(),
       last_name: t.lastName.trim(),
@@ -263,24 +277,31 @@ export function applyAction<N extends ActionName>(s: Screen, name: N, show: Show
         return { ...s, searchForm: null, asked: { from, to, party, cabin } };
       }
       const r = show as SearchShow;
+      const prev = s.search;
+      const sameTrip = !s.booked && prev?.from === r.from && prev.to === r.to && prev.date === r.date && prev.returnDate === r.returnDate && prev.cabin === r.cabin;
+      const resized = sameTrip && (prev.party.adults !== r.party.adults || prev.party.children !== r.party.children || prev.party.infants !== r.party.infants);
+      const selection = {
+        outbound: sameTrip && available(r, "outbound", s.selection.outbound) ? s.selection.outbound : null,
+        return: sameTrip && available(r, "return", s.selection.return) ? s.selection.return : null,
+      };
+      const resumeForm = resized && selection.outbound && (!r.return || selection.return);
+      const party = resizeParty(s, r.party, sameTrip);
 
       return {
         ...s,
         asked: { from: r.from, to: r.to, party: r.party, cabin: r.cabin, date: r.date, returnDate: r.returnDate },
         tab: "book",
-        bookView: "results",
+        bookView: resumeForm ? "trip" : "results",
         searchForm: null,
         search: r,
-        days: s.days && s.days.from === r.from && s.days.to === r.to ? s.days : null,
-        selection: { outbound: null, return: null },
-        leg: "outbound",
-        returnShownAt: null,
-        formTab: 0,
+        days: !resized && s.days && s.days.from === r.from && s.days.to === r.to ? s.days : null,
+        selection,
+        leg: selection.outbound && r.return && !selection.return ? "return" : "outbound",
+        formTab: nextSection({ names: party.names, search: r, contact: s.contact, formTab: 0 }, s.today),
         seatMap: null,
         seats: {},
-        names: sizeNames(s.names, r.party),
-        extras: sizeExtras(r.party),
-        extrasShown: false,
+        ...party,
+        extrasShown: sameTrip && s.extrasShown,
         quote: s.quote?.kind === "booking" ? null : s.quote,
         booked: null,
         done: null,

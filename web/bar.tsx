@@ -5,6 +5,7 @@
 import { ChevronUp, House, LayoutGrid } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import wordmark from "../shared/assets/soniox-wordmark-white.svg";
+import { trackGitHubOpened } from "../shared/react/analytics.ts";
 import { setBarDebugSlot, setBarSlot } from "../shared/react/index.tsx";
 import { type AppEntry, AppIcon } from "./apps.tsx";
 
@@ -42,6 +43,9 @@ export function Bar({ apps, current, unavailable }: Props) {
           rel="noreferrer"
           title={current ? `${current.title} on GitHub` : "The apps on GitHub"}
           aria-label={current ? `${current.title} on GitHub` : "The apps on GitHub"}
+          // A click, or a middle click (a new tab), follows the link; a right click only opens the menu.
+          onClick={trackGitHubOpened}
+          onAuxClick={(e) => e.button === 1 && trackGitHubOpened()}
         >
           <GitHubMark />
         </a>

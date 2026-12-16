@@ -4,7 +4,9 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { BrowserConversation } from "@soniox/client";
 import { AIRPORTS } from "../fixtures/airports.ts";
+import { sessionInput, sessionStart } from "../server/session.ts";
 import { AirlineService } from "../server/service.ts";
 import { addDays } from "../server/schedule.ts";
 import { appState, loadingState } from "../web/app-state.ts";
@@ -58,6 +60,51 @@ test("every name fits in 4,000 bytes, on the biggest screens of routes to and fr
     }
   }
   assert.ok(checked > 20, `only ${checked} routes searched`);
+});
+
+test("Omnio generates the opening with the current SDK screen, including cleared names on resume", (t) => {
+  const conversation = new BrowserConversation({ get_grant: () => { throw new Error("Unexpected connection"); } });
+  t.after(() => conversation.dispose());
+  const start = (s: Screen, resume: boolean) => {
+    for (const [name, value] of Object.entries(appState(s, "assistant"))) conversation.appState.set(name, value);
+    const input = sessionInput.parse({ kind: "assistant", initial_state: conversation.appState.toInitialState({ resume: true }) });
+    const config = sessionStart(service, "v1", input)(resume);
+    assert.deepEqual(config.opening, { mode: "agent" });
+    return config.initial_state;
+  };
+  const first = start(bigScreen("LHR", "JFK")!, false);
+  assert.match(String(first.screen), /travelers form/);
+  assert.match(String(first.selected_flights), /London to New York/);
+  assert.equal(first.quote, undefined);
+  assert.equal(JSON.parse(first.session).conversation, "new");
+  const resumed = start({ ...EMPTY, tab: "manage" }, true);
+  assert.match(String(resumed.screen), /Manage/);
+  assert.equal(resumed.selected_flights, null);
+  assert.equal(resumed.traveler_1, null);
+  assert.equal(JSON.parse(resumed.session).conversation, "resumed");
+});
+
+test("support receives verified booking and cancellation facts, never scripted speech", () => {
+  const id = "support-openings";
+  const code = "K7M2QX";
+  const chat = sessionStart(service, id, { kind: "support_chat", booking: code })(false);
+  assert.deepEqual(chat.opening, { mode: "agent" });
+  assert.equal(JSON.parse(chat.initial_state.session).open_booking.booking_code, code);
+  const { call } = service.disrupt(id, code);
+  const answer = sessionStart(service, id, { kind: "support_answer" });
+  for (const config of [answer(true), answer(false)]) {
+    assert.deepEqual(config.opening, { mode: "agent" });
+    const context = JSON.parse(config.initial_state.session).cancelled_flight_call;
+    assert.equal(context.contact, "airline_call");
+    assert.equal(context.cancelled_flight.segment_id, call.segmentId);
+  }
+  const reconnect = sessionStart(service, id, { kind: "support_call", dropped: true })(true);
+  assert.equal(JSON.parse(reconnect.initial_state.session).conversation, "reconnected");
+  assert.equal(JSON.parse(reconnect.initial_state.session).cancelled_flight_call.contact, "after_answered_call");
+  service.disrupt(id, code);
+  service.declineCall(id);
+  const callback = sessionStart(service, id, { kind: "support_call" })(false);
+  assert.equal(JSON.parse(callback.initial_state.session).cancelled_flight_call.contact, "after_missed_call");
 });
 
 test("a booking open on Manage fits, and carries the ids the change tools take", () => {

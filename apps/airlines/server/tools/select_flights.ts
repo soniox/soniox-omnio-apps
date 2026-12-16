@@ -4,9 +4,10 @@ import { flightId, md, screenTool } from "./kit.ts";
 export default screenTool({
   name: "select_flights",
   description: md`
-    Select the flight the traveler chose from the results on screen. A round trip
-    goes one leg at a time: select the outbound, and the return options then show on
-    screen for the traveler to choose from. Never choose a flight for them.
+    Select or change only flights the traveler chose in the latest search.
+    Pick the outbound first, then the return. Send both together if they
+    specified both. Omitted legs keep their current picks. Never select an
+    option just to describe it. A complete selection opens the traveler form.
   `,
   input: z.strictObject({ outbound_flight_id: flightId.optional(), return_flight_id: flightId.optional() }),
 });

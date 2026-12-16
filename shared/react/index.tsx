@@ -12,5 +12,5 @@ export { ShowcaseLoader } from "./loader.tsx";
 export { setDocsUrl, setShowcaseDebug, showcaseDebug } from "./showcase-env.ts";
 export { fetchGrant, resumeFields, showcaseGrant, showcaseMicrophone, showcaseOptions, toolRunBy } from "./grant.ts";
 export { exportTranscript } from "./recording.ts";
-export { trackGoal, useConversationTracking } from "./analytics.ts";
+export { trackGoal, trackProgress, useConversationTracking } from "./analytics.ts";
 export type { InteractionGrant } from "../protocol.ts";

@@ -12,7 +12,7 @@ import { bookingSay } from "../shared/booking-say.ts";
 import { partyLabel } from "../shared/fares.ts";
 import { city, clock12, MEAL_LABEL, money, shortDate } from "../shared/format.ts";
 import type { Flight } from "../shared/types.ts";
-import { FIELD_ORDER, fieldRuleFor, findFlight, formErrors, missingDetails, type Progress, type Screen } from "./screen.ts";
+import { FIELD_ORDER, fieldRuleFor, findFlight, formErrors, international, missingDetails, type Progress, type Screen } from "./screen.ts";
 
 export type Channel = "assistant" | "support";
 
@@ -78,6 +78,8 @@ function searchState(s: Screen): StateContent {
   }
 
   return {
+    options_visible: s.tab === "book" && s.bookView === "results" && !s.booked,
+    booking_status: s.booked ? "confirmed" : "draft, not booked; show_booking_step to see alternatives",
     route: `${city(r.from)} to ${city(r.to)}`,
     date: shortDate(r.date),
     return_date: r.returnDate ? shortDate(r.returnDate) : "one way",
@@ -101,7 +103,7 @@ function searchFormState(s: Screen): StateContent {
 }
 
 /** `selected_flights`: the flights picked, and the seats. */
-function selectedState(s: Screen): StateContent {
+export function selectedState(s: Screen): StateContent {
   const line = (id: string | null) => {
     const f = findFlight(s, id);
 
@@ -149,7 +151,8 @@ function formState(s: Screen): StateContent {
   const missing = missingDetails(s, s.today);
 
   return {
-    open_section: openSection(s),
+    open_section: s.tab === "book" && s.bookView === "trip" && !s.booked ? openSection(s) : null,
+    nationality: international(s) ? "required for each traveler" : "optional on this domestic trip",
     complete: missing.length === 0,
     ...(missing.length ? { still_needed: missing } : {}),
     last_written_by: s.namesBy?.who ?? "nobody yet",
@@ -192,13 +195,13 @@ function travelerState(s: Screen, i: number): StateContent {
 }
 
 /** `extras`: meals and bags per traveler, and insurance, once the extras step has been shown. */
-function extrasState(s: Screen): StateContent {
+export function extrasState(s: Screen): StateContent {
   if (!s.extrasShown || !s.names.length || s.booked) {
     return null;
   }
 
   return {
-    per_traveler: s.names.map((n, i) => `${i + 1} ${n.firstName || `Traveler ${i + 1}`}: ${MEAL_LABEL[s.extras.meals[i] ?? "standard"]} meal, ${s.extras.bags[i] ?? 0} extra checked bag(s)`),
+    per_traveler: s.names.map((n, i) => `${i + 1} ${n.firstName || `Traveler ${i + 1}`}: ${MEAL_LABEL[s.extras.meals[i] ?? "standard"]} meal, ${s.extras.bags[i] ?? 0} checked bag(s) total`),
     travel_insurance: s.extras.insurance,
   };
 }

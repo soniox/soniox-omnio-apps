@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ConversationLogEntry } from "@soniox/client";
 import { useConversation } from "@soniox/react";
-import { AppHeader, DebugPanel, DesktopOnly, fetchGrant, resumeFields, showcaseOptions, trackGoal, useConversationTracking } from "../../../shared/react/index.tsx";
+import { AppHeader, DebugPanel, DesktopOnly, fetchGrant, resumeFields, showcaseOptions, trackGoal, trackProgress, useConversationTracking } from "../../../shared/react/index.tsx";
 import type { InteractionGrant } from "../../../shared/protocol.ts";
 import { jobCard } from "../shared/job.ts";
 import { CAR_PARTS, CLASSIC_FAULTS, drawFaults, isPartId, isValidJob, type PartId, seeded } from "../shared/parts.ts";
@@ -84,6 +84,15 @@ const FADE_MS = 700;
 /** The HUD powering on once the glasses are on, ms (simple-garage.css .sg-booting). */
 const BOOT_MS = 1100;
 
+/** Whether the browser lets the page use the microphone, or will ask: "prompt" where it cannot say. */
+async function microphonePermission(): Promise<PermissionState> {
+  try {
+    return (await navigator.permissions.query({ name: "microphone" })).state;
+  } catch {
+    return "prompt";
+  }
+}
+
 export default function SimpleGarage() {
   return (
     <DesktopOnly title="Smart glasses garage">
@@ -114,12 +123,21 @@ function SimpleGarageApp() {
   const reported = useMemo(() => ({ ids: [] as PartId[] }), []);
   useEffect(() => job.onEvent((event) => void (event.type === "reset" && (reported.ids = []))), [job, reported]);
   // The goal: the job complete (every fault fixed, everything cleared away). Each event after
-  // that says so too: only the first counts, until a new job.
+  // that says so too: only the first counts, until a new job. On the way, each fault fixed is a
+  // step (`fault_fixed`, how many of how many): the first fix of each fault only, so `done` only
+  // grows, even when a spare comes off and goes back on.
   useEffect(() => {
     let done = job.snapshot().finishedAt !== null;
+    let counted = new Set<PartId>(job.snapshot().fixed);
     return job.onEvent((event) => {
-      if (event.type === "reset") done = false;
-      else if ("complete" in event && event.complete && !done) {
+      if (event.type === "fitted" && event.fixedNow && !counted.has(event.partId)) {
+        counted = new Set([...counted, event.partId]);
+        trackProgress("fault_fixed", { done: counted.size, total: event.state.faults.length });
+      }
+      if (event.type === "reset") {
+        done = false;
+        counted = new Set(event.state.fixed);
+      } else if ("complete" in event && event.complete && !done) {
         done = true;
         trackGoal("job_complete");
       }
@@ -308,13 +326,34 @@ function SimpleGarageApp() {
 
   // Always on: the guide starts once the garage is there, and again whenever a conversation ends (its time
   // limit, a dropped connection). After an error it waits for a click on the pill (the orb).
+  // Where the browser may ask for the microphone first, the pointer is the technician's until the guide is live,
+  // fails or ends: mouse-look would hide it from the question (see the pointer, below).
   const startGuide = omnio.start;
+  const [askingMic, setAskingMic] = useState(false);
   useEffect(() => {
     // never during the cutscene: it connects once the glasses are on ("waiting"), and they come on when it is there
     if (!world || (cutscene && cutscene !== "waiting") || omnio.error || omnio.isActive || omnio.status === "stopping") return;
-    const timer = setTimeout(() => void startGuide(), omnio.status === "ended" ? 1500 : 100);
-    return () => clearTimeout(timer);
+    let cancelled = false;
+    const timer = setTimeout(
+      () =>
+        void microphonePermission().then((state) => {
+          if (cancelled) return;
+          if (state !== "granted") setAskingMic(true);
+          void startGuide();
+        }),
+      omnio.status === "ended" ? 1500 : 100,
+    );
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [world, cutscene, omnio.status, omnio.error, omnio.isActive, startGuide]);
+  useEffect(() => {
+    if (live || omnio.error || omnio.status === "ended") setAskingMic(false);
+  }, [live, omnio.error, omnio.status]);
+  // The pointer: no mouse-look until the opening is over (a click there would take the pointer just as the
+  // browser asks for the microphone), nor while it may be asking.
+  useEffect(() => world?.controls.setLockAllowed(!cutscene && !askingMic), [world, cutscene, askingMic]);
   // A new car (Reset, "Start again") plays the cutscene again: the guide stops there, and a new conversation starts
   // once the glasses are back on (its opening line is the new job).
   const stopGuide = omnio.stop;
@@ -460,7 +499,7 @@ function SimpleGarageApp() {
       {/* Nothing of the garage in the bar: the title only names the tab. */}
       <AppHeader title="Smart glasses garage" />
       <main className={`sg-main${booting ? " sg-booting" : ""}`}>
-        <div className="sg-view" ref={viewRef} />
+        <div className={`sg-view${world && !cutscene && !askingMic ? " is-gaze" : ""}`} ref={viewRef} />
         <LoadingScreen world={world} error={loadError} />
         <div className={`sg-fade${cutscene === "black" ? " on" : ""}${cutBlack ? " instant" : ""}`} aria-hidden />
         {!cutBlack && (cutscene === "arriving" || cutscene === "glasses") && <p className="sg-skip">Space to skip</p>}

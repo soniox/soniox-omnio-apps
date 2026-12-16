@@ -1,4 +1,4 @@
-# Soniox Omnio showcase
+# Soniox Omnio demo apps
 
 Demo apps built with [Soniox Omnio](https://soniox.com/omnio), showing how it fits the use cases of various industries. The companies in them are not real.
 
@@ -57,7 +57,7 @@ To serve everything from one port as a deployment would: `npm run build && npm s
 - Optional: `SONIOX_OMNIO_MODEL` (default: the first model the API lists) and `SONIOX_VOICE` (default: `Emma`).
 - Optional: `SHOWCASE_ENV`, where this runs: `local`, `dev` or `prod` (default: `local`). Set it to `prod` on a public deployment. The DebugPanel and the message log it reads are only on in `local` and `dev`.
 - Optional: `DOCS_URL`, the docs the DebugPanel links (default: `https://docs.soniox.com`).
-- Optional: `POSTHOG_KEY` and `POSTHOG_HOST`, a PostHog project API key and its address (default: `https://us.i.posthog.com`). With a key, the browser sends usage events: an app opened, an interaction started and ended (with its duration), a tool call and a failed one, and an app's goal reached; each but the first with its interaction's id ([shared/react/analytics.ts](shared/react/analytics.ts)). Without one, nothing is sent and PostHog's library is never loaded.
+- Optional: `POSTHOG_KEY` and `POSTHOG_HOST`, a PostHog project API key and its address (default: `https://us.i.posthog.com`). With a key, the browser sends usage events: an app opened, the link to its code on GitHub followed, an interaction started and ended (with its duration), a tool call and a failed one, an app's goal reached and its steps on the way; each but the first with its interaction's id ([shared/react/analytics.ts](shared/react/analytics.ts)). Without one, nothing is sent and PostHog's library is never loaded.
 
 ### The Soniox JS SDK
 

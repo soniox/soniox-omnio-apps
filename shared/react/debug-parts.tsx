@@ -282,7 +282,7 @@ const AUDIO_TOGGLES: { key: AudioToggle; label: string; title: string }[] = [
  */
 let cookiePrefix = "showcase_";
 
-/** The Microphone group: the browser's processing, for the next conversation. */
+/** The Microphone group: the browser's processing, for the next conversation. Omnio's own voice isolation is a separate setting. */
 function AudioSettingsGroup() {
   const [audio, setAudio] = useState<AudioChoice | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -311,7 +311,7 @@ function AudioSettingsGroup() {
   if (!audio) return null;
   return (
     <fieldset className="sx-debug-toggles">
-      <legend>Microphone</legend>
+      <legend>Microphone (browser processing)</legend>
       {AUDIO_TOGGLES.map((t) => (
         <label key={t.key} title={t.title}>
           <input type="checkbox" checked={audio.settings[t.key]} onChange={(e) => choose(t.key, e.target.checked)} />
@@ -326,6 +326,10 @@ function AudioSettingsGroup() {
 /** The speeds the Settings tab offers: the API's range, 0.7 to 1.3. */
 const SPEEDS = ["0.7", "0.8", "0.9", "1.0", "1.1", "1.2", "1.3"];
 
+/** What Omnio's voice isolation picker says, beside the browser's Microphone group. */
+const OMNIO_ISOLATION_TITLE =
+  "Omnio's built-in voice isolation (the API's voice_isolation_enabled): on the Soniox server, it removes background noise and other people's voices from the user's audio. It is not the browser's noise suppression, which the Microphone group below sets. A resumed conversation keeps the voice isolation it started with.";
+
 /**
  * The Settings tab: pick the model, the voice, the speed and the audio settings for the
  * next conversation, and see everything the current one runs on. The choice is
@@ -338,6 +342,7 @@ export function Settings({ details }: { details: Record<string, string> }) {
   const [model, setModel] = useState("");
   const [voice, setVoice] = useState("");
   const [speed, setSpeed] = useState("");
+  const [isolation, setIsolation] = useState("");
 
   useEffect(() => {
     fetch("/api/_showcase/options")
@@ -351,14 +356,15 @@ export function Settings({ details }: { details: Record<string, string> }) {
         setModel(readCookie(`${cookiePrefix}model`));
         setVoice(readCookie(`${cookiePrefix}voice_${currentApp()}`));
         setSpeed(readCookie(`${cookiePrefix}speed`));
+        setIsolation(readCookie(`${cookiePrefix}voice_isolation`));
       })
       .catch((e) => setError(e.message));
   }, []);
 
-  const choose = (what: "model" | "voice" | "speed", value: string) => {
+  const choose = (what: "model" | "voice" | "speed" | "voice_isolation", value: string) => {
     if (!options) return;
     writeCookie(`${cookiePrefix}${what}${what === "voice" ? `_${currentApp()}` : ""}`, value);
-    ({ model: setModel, voice: setVoice, speed: setSpeed })[what](value);
+    ({ model: setModel, voice: setVoice, speed: setSpeed, voice_isolation: setIsolation })[what](value);
   };
 
   const voices = (options?.models.find((m) => m.id === (model || options.default_model)) ?? options?.models[0])?.voices ?? [];
@@ -367,6 +373,7 @@ export function Settings({ details }: { details: Record<string, string> }) {
     Model: model || options?.default_model,
     Voice: voice,
     Speed: speed ? String(Number(speed)) : "the model's default",
+    "Omnio voice isolation": isolation || "the model's default",
   };
   // The browser's processing matters where it isn't what was asked, which the value then tells.
   const rows = Object.entries(details).filter(([label, value]) => value !== above[label] && !(label.startsWith("mic.") && /^(true|false)$/.test(value)));
@@ -411,9 +418,18 @@ export function Settings({ details }: { details: Record<string, string> }) {
               ))}
             </select>
           </label>
+            <label title={OMNIO_ISOLATION_TITLE}>
+              <span>Omnio voice isolation</span>
+              <select value={isolation} onChange={(e) => choose("voice_isolation", e.target.value)}>
+                <option value="">Default (the model's)</option>
+                <option value="on">On</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
           <AudioSettingsGroup />
           <p className="sx-debug-note">
-            Changes apply to the next conversation. The voice applies to this app only.
+            Changes apply to the next conversation. The voice applies to this app only. A resumed
+            conversation keeps the model, voice and Omnio voice isolation it started with.
           </p>
         </>
       )}

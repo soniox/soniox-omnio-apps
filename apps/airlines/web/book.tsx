@@ -12,7 +12,7 @@ import { DateField } from "./date-field.tsx";
 import { Picker, type PickerOption } from "./picker.tsx";
 import { TravelersField } from "./travelers-field.tsx";
 import { CabinIcon, CheckIcon, ChevronLeft, ChevronRight, HeadsetIcon, PlaneIcon, SeatIcon, SwapIcon, UserIcon } from "./icons.tsx";
-import { EMPTY, findFlight, followAsked, formArgs, missingDetails, type Screen, type SearchForm } from "./screen.ts";
+import { bookingArgs, EMPTY, findFlight, followAsked, missingDetails, type Screen, type SearchForm } from "./screen.ts";
 import { TravelersForm } from "./travelers-form.tsx";
 import { ExtrasPanel, extrasCost } from "./extras.tsx";
 import { FlightCard, FlightLine, QuoteCard, SeatMapView } from "./ui.tsx";
@@ -68,7 +68,7 @@ export function Book({ screen, setScreen, act, tell, fail, onManage, onSupport, 
   }, [asked]);
 
   const quote = screen.quote?.kind === "booking" ? screen.quote : null;
-  // The quote's own flights win when the assistant quoted something not in the latest results.
+  // A review also includes the actual flights for connections.
   const out = findFlight(screen, screen.selection.outbound) ?? quote?.preview?.flights[0] ?? null;
   const back = findFlight(screen, screen.selection.return) ?? quote?.preview?.flights[1] ?? null;
   const roundTrip = Boolean(search?.return) || Boolean(quote?.preview?.flights[1]);
@@ -88,7 +88,7 @@ export function Book({ screen, setScreen, act, tell, fail, onManage, onSupport, 
   // Which list the results show: the return once the outbound is picked.
   const leg = screen.leg;
   const setLeg = (l: "outbound" | "return") =>
-    setScreen((s) => (s.leg === l ? s : { ...s, leg: l, returnShownAt: l === "return" ? Date.now() : s.returnShownAt }));
+    setScreen((s) => (s.leg === l ? s : { ...s, leg: l }));
   /** Phones: the search form folds into a summary once there are results. */
   const [editing, setEditing] = useState(false);
   useEffect(() => setEditing(false), [search]);
@@ -171,16 +171,9 @@ export function Book({ screen, setScreen, act, tell, fail, onManage, onSupport, 
 
       return;
     }
-    const seats = [out, back]
-      .filter((f) => f && (screen.seats[f.flightId]?.length ?? 0) === pax)
-      .map((f) => ({ flight_id: f!.flightId, seats: screen.seats[f!.flightId] }));
-    void act("quote_booking", {
-      outbound_flight_id: out!.flightId,
-      ...(back ? { return_flight_id: back.flightId } : {}),
-      cabin,
-      ...formArgs(screen),
-      ...(seats.length ? { seats } : {}),
-    });
+    const args = bookingArgs(screen);
+    if (!args) return fail("Choose your flights first.");
+    void act("quote_booking", args);
   };
 
   const submitSearch = () => {

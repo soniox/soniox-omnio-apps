@@ -49,17 +49,18 @@ export function toolRunBy(target: Pick<UseConversationReturn<InteractionGrant>, 
 
 // ── The microphone ───────────────────────────────────────────────────────────
 
-/** The browser processing asked for when the backend's audio settings can't be read: all of it on. */
+/** The browser processing asked for when the backend's audio settings can't be read: none of it. */
 const FALLBACK_AUDIO: AudioSettings = {
-  echo_cancellation: true,
-  noise_suppression: true,
-  auto_gain_control: true,
+  echo_cancellation: false,
+  noise_suppression: false,
+  auto_gain_control: false,
 };
 
 /**
  * The `microphone` option of `useConversation`: asks the browser for the echo
  * cancellation, noise suppression and auto gain this visitor picked in the
- * DebugPanel's Settings tab (GET /api/_showcase/audio), all on if they can't be read.
+ * DebugPanel's Settings tab (GET /api/_showcase/audio), all off if they can't be read.
+ * Chrome's `voiceIsolation` constraint is always asked off.
  */
 export const showcaseMicrophone: Exclude<BrowserConversationMicrophone, boolean> = async () => {
   let settings = FALLBACK_AUDIO;
@@ -73,6 +74,8 @@ export const showcaseMicrophone: Exclude<BrowserConversationMicrophone, boolean>
     echoCancellation: settings.echo_cancellation,
     noiseSuppression: settings.noise_suppression,
     autoGainControl: settings.auto_gain_control,
+    // Not in TypeScript's MediaTrackConstraints yet; browsers without it ignore it.
+    ...({ voiceIsolation: false } as MediaTrackConstraints),
   };
 };
 

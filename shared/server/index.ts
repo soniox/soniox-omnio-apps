@@ -28,6 +28,8 @@ export type DebugChoice = {
   voice?: string;
   /** How fast Omnio speaks, 0.7 to 1.3; 1 is the voice's normal speed. */
   speed?: number;
+  /** Omnio's own voice isolation on the server (`voice_isolation_enabled`), not the browser's processing. */
+  voiceIsolation?: boolean;
   echoCancellation?: boolean;
   noiseSuppression?: boolean;
   autoGainControl?: boolean;
@@ -127,7 +129,7 @@ function toolKinds(tools: readonly Tool[] | undefined): Record<string, ToolKind>
 /**
  * Create an interaction for a browser to join, with `soniox().interactions.createGrant`.
  * `model` and `voice` default to the environment's, and the
- * DebugPanel's choice wins over both, and over the app's `speed`; audio defaults to what the SDK's browser
+ * DebugPanel's choice wins over both, and over the app's `speed` and `voice_isolation_enabled`; audio defaults to what the SDK's browser
  * client records and plays (16 kHz PCM in, 24 kHz PCM out). Hand the returned grant
  * to the frontend.
  */
@@ -140,7 +142,16 @@ export async function createInteraction(
   const model = choice.model ?? config.model ?? (await resolveModel());
   const voice = choice.voice ?? config.voice ?? defaultVoice();
   const speed = choice.speed ?? config.speed ?? undefined;
-  const grant = await api((c) => c.interactions.createGrant({ ...config, model, voice, ...(speed !== undefined ? { speed } : {}) }));
+  const isolation = choice.voiceIsolation ?? config.voice_isolation_enabled ?? undefined;
+  const grant = await api((c) =>
+    c.interactions.createGrant({
+      ...config,
+      model,
+      voice,
+      ...(speed !== undefined ? { speed } : {}),
+      ...(isolation !== undefined ? { voice_isolation_enabled: isolation } : {}),
+    }),
+  );
   return {
     ...grant,
     details: {
@@ -148,11 +159,17 @@ export async function createInteraction(
       Model: model,
       Voice: voice,
       Speed: speed === undefined ? "the model's default" : String(speed),
+      "Omnio voice isolation": isolationLabel(isolation),
       Transport: config.transport === "webrtc" ? "WebRTC" : "WebSocket",
     },
     recognition_context: config.recognition_context ?? null,
     tool_kinds: toolKinds(config.tools),
   };
+}
+
+/** Omnio's voice isolation as the DebugPanel shows it. */
+function isolationLabel(value: boolean | null | undefined): string {
+  return value === true ? "on" : value === false ? "off" : "the model's default";
 }
 
 // ── Stored interactions: resume, read ─────────────────────────────────────
@@ -182,6 +199,10 @@ export async function resumeInteraction(interactionId: string, config: ResumeInt
       API: `Interactions API (${new URL(apiBase()).host})`,
       ...(resumed ? { Model: resumed.model } : {}),
       "Resumed from": interactionId,
+      // A resume keeps the voice isolation the conversation started with, whatever the DebugPanel says now.
+      ...(resumed?.config
+        ? { "Omnio voice isolation": `${isolationLabel((resumed.config as { voice_isolation_enabled?: boolean | null }).voice_isolation_enabled)}, kept from the resumed interaction` }
+        : {}),
     },
     recognition_context: resumed?.config ? (resumed.config.recognition_context ?? null) : undefined,
     // The stored tools, masked but with their names and types: who runs each, for the DebugPanel.
@@ -300,6 +321,7 @@ export function registerVisitor(app: FastifyInstance): void {
         model: pick("model"),
         voice: app && pick(`voice_${app}`),
         speed: speed("speed"),
+        voiceIsolation: toggle("voice_isolation"),
         echoCancellation: toggle("echo_cancellation"),
         noiseSuppression: toggle("noise_suppression"),
         autoGainControl: toggle("auto_gain_control"),
@@ -338,12 +360,12 @@ function debugChoices(): DebugChoice {
 }
 
 /**
- * The visitor's microphone settings over the defaults. Echo cancellation keeps the agent
- * from hearing itself, noise suppression strips background noise, and auto gain keeps a
- * quiet or distant microphone audible, so all rest on.
+ * The visitor's microphone settings over the defaults. The browser's echo cancellation,
+ * noise suppression and auto gain all rest off, so that Omnio hears the microphone as it
+ * is; the visitor can turn each on in the DebugPanel.
  */
 async function resolveAudio(choice: DebugChoice): Promise<AudioChoice> {
-  const defaults = { echo_cancellation: true, noise_suppression: true, auto_gain_control: true };
+  const defaults = { echo_cancellation: false, noise_suppression: false, auto_gain_control: false };
   return {
     settings: {
       echo_cancellation: choice.echoCancellation ?? defaults.echo_cancellation,

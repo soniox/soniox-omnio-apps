@@ -6,7 +6,7 @@
 // change the same screen. The agents see the screen as the app's state
 // (web/app-state.ts), always current and silent; events are only for taps that
 // may need an answer (a pick, a submit, a confirm) and for airline happenings.
-import type { ConversationAppStateContent } from "@soniox/client";
+import type { BrowserConversationGrantContext, ConversationAppStateContent } from "@soniox/client";
 import { defineToolHandlers, type UseConversationReturn, useConversation } from "@soniox/react";
 import { useEffect, useRef, useState } from "react";
 import { AppHeader, DebugPanel, type InteractionGrant, ShowcaseLoader, showcaseOptions, trackGoal, useConversationTracking } from "../../../shared/react/index.tsx";
@@ -22,30 +22,13 @@ import markUrl from "./assets/sonioxair-mark.svg";
 import { Manage } from "./manage.tsx";
 import { appState, type Channel, loadingState, openSection } from "./app-state.ts";
 import { PointingContext } from "./pointing.tsx";
-import { applyAction, EMPTY, findFlight, formArgs, missingDetails, nextSection, type Progress, type Screen } from "./screen.ts";
-import { city, clock12, shortDate } from "../shared/format.ts";
-import { dateProblems } from "../shared/traveler-dates.ts";
-import { phoneCountryOf } from "../shared/traveler-rules.ts";
+import { applyAction, bookingArgs, EMPTY, missingDetails, type Progress, type Screen } from "./screen.ts";
+import { editTravelerField, enterTravelers } from "./traveler-tools.ts";
+import { searchFeedback, selectFlights } from "./flight-tools.ts";
 import { Support } from "./support.tsx";
 import { ringback, ringtone } from "./tones.ts";
 import "./styles.css";
 import { InteractionToolError } from "@soniox/client";
-
-/** Levenshtein distance, for telling a letter fix from a different name. */
-function distance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    let prev = row[0];
-    row[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const keep = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-      prev = keep;
-    }
-  }
-
-  return row[b.length];
-}
 
 /** Which actions take a moment, and how long (ms, picked at random between min and max). */
 const LOADING: Record<string, { label: string; min: number; max: number }> = {
@@ -56,22 +39,8 @@ const LOADING: Record<string, { label: string; min: number; max: number }> = {
   rebooking_options: { label: "Finding replacement flights", min: 2000, max: 4000 },
 };
 
-type EditableField = ScreenToolArgs["edit_traveler_field"]["field"];
-const FIELD_KEY = {
-  first_name: "firstName",
-  last_name: "lastName",
-  nationality: "nationality",
-  document_number: "docNumber",
-  document_country: "docCountry",
-  frequent_flyer: "frequentFlyer",
-} as const;
-
-/** One traveler of enter_travelers, as its schema says. */
-type Pax = NonNullable<ScreenToolArgs["enter_travelers"]["travelers"]>[number];
 /** How long names the assistant put on screen stay there before it may quote them. */
 const NAMES_MIN_MS = 4000;
-/** How long the return options must be on screen before the assistant may select one. */
-const RETURN_MIN_MS = 3000;
 
 const ACTION_NAMES: ActionName[] = [
   "airline_info",
@@ -137,8 +106,6 @@ function trackConfirmed<N extends ActionName>(name: N, show: ShowByAction[N]): v
 
 export default function Airlines() {
   const [state, setState] = useState<Snapshot | null>(null);
-  const stateRef = useRef<Snapshot | null>(null);
-  stateRef.current = state;
   useEffect(() => {
     if (state?.today) {
       setScreen((s) => (s.today === state.today ? s : { ...s, today: state.today }));
@@ -146,13 +113,11 @@ export default function Airlines() {
   }, [state?.today]);
   const [screen, setScreenState] = useState<Screen>(EMPTY);
   const screenRef = useRef(screen);
-  const setScreen = (f: (s: Screen) => Screen) =>
-    setScreenState((s) => {
-      const next = f(s);
-      screenRef.current = next;
-
-      return next;
-    });
+  // Consecutive tool calls can arrive before React renders the previous one.
+  const setScreen = (f: (s: Screen) => Screen) => {
+    screenRef.current = f(screenRef.current);
+    setScreenState(screenRef.current);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lookup, setLookup] = useState({ code: "", lastName: "" });
@@ -189,8 +154,10 @@ export default function Airlines() {
    * The assistant quotes what's on the traveler form, never names of its own: it fills the form first
    * (enter_travelers), and gives the traveler a moment to see it before quoting.
    */
-  const fromForm = (args: Record<string, unknown>) => {
+  const fromForm = () => {
     const s = screenRef.current;
+    const draft = bookingArgs(s);
+    if (!draft) throw new InteractionToolError("Choose the flights for a new booking first.");
     if (!s.names.length || !s.names.some((n) => n.firstName.trim())) {
       throw new InteractionToolError("The traveler form is empty. Fill it with enter_travelers as you hear the details, so the traveler can check them.");
     }
@@ -198,14 +165,14 @@ export default function Airlines() {
     if (missing.length) {
       throw new InteractionToolError(`The form still needs: ${missing.join("; ")}. Ask for what's missing (or let them type it), and fill it in with enter_travelers.`);
     }
-    if (!s.extrasShown) {
+    if (s.bookView !== "extras") {
       throw new InteractionToolError("Show the seats and extras step first (show_booking_step extras) and offer them: choosing seats and a meal, then extra checked bags and travel insurance, once each and without pushing. Quote after that.");
     }
     if (s.namesBy?.who === "assistant" && Date.now() - s.namesBy.at < NAMES_MIN_MS) {
       throw new InteractionToolError("The traveler hasn't had a moment to check the form. Say the names back in a few words and quote once they agree.");
     }
 
-    return { ...args, ...formArgs(s) };
+    return draft;
   };
 
   /**
@@ -235,8 +202,10 @@ export default function Airlines() {
     }
   };
 
-  /** The form field the assistant last filled or changed: what a spoken correction is most likely about. */
-  const lastField = useRef<{ traveler: number; field: EditableField } | null>(null);
+  const applyTool = <T,>({ next, say }: { next: Screen; say: T }) => {
+    setScreen(() => next);
+    return say;
+  };
 
   const makeTools = (ref: { current: UseConversationReturn<InteractionGrant> | null }, channel: Channel) => ({
     // The domain actions: the server checks their arguments against the same schemas, so here they pass through.
@@ -244,9 +213,17 @@ export default function Airlines() {
       ACTION_NAMES.map((name) => [
         name,
         async (args: Record<string, unknown>) => {
-          const r = await loading(name, args, () => runAction(name, name === "quote_booking" && channel === "assistant" ? fromForm(args) : args));
+          if (name === "confirm" && (!screenRef.current.quote || args.quote_id !== screenRef.current.quote.quoteId)) {
+            throw new InteractionToolError("That review is no longer current. Show a new quote and ask for agreement before confirming.");
+          }
+          const input = name === "quote_booking" ? fromForm() : args;
+          const r = await loading(name, input, () => runAction(name, input));
+          if (name === "quote_booking" && JSON.stringify(input) !== JSON.stringify(bookingArgs(screenRef.current))) {
+            throw new InteractionToolError("The trip changed during pricing. Check the updated draft before requesting a new review.");
+          }
           trackConfirmed(name, r.result.show);
           // On a support call the caller stays on the Support screen.
+          const previous = screenRef.current;
           setScreen((s) => {
             const next = applyAction(s, name, r.result.show);
 
@@ -255,57 +232,18 @@ export default function Airlines() {
           setState(r.state);
           setError(null);
 
-          return r.result.say;
+          return name === "search_flights" && args.date
+            ? searchFeedback(previous, screenRef.current, r.result.say)
+            : r.result.say;
         },
       ])
     ),
     // The screen tools run here: their arguments are typed from the zod schemas the agents get.
     ...defineToolHandlers<ScreenToolArgs>({
-      select_flights: (args) => {
-        const s = screenRef.current;
-        if (!s.search) {
-          throw new InteractionToolError("There are no search results on screen. Search first.");
-        }
-        const onScreen = (id: string | undefined, list: { flightId: string }[] | null) => !id || (list ?? []).some((f) => f.flightId === id);
-        if (!onScreen(args.outbound_flight_id, s.search.outbound) || !onScreen(args.return_flight_id, s.search.return)) {
-          throw new InteractionToolError("That flight isn't in the results on screen. Use a flight_id from the latest search.");
-        }
-        // The traveler chooses the return from the list on screen: it must have been showing for a moment.
-        if (args.return_flight_id && (s.leg !== "return" || !s.returnShownAt || Date.now() - s.returnShownAt < RETURN_MIN_MS)) {
-          if (args.outbound_flight_id) {
-            setScreen((x) => ({ ...x, tab: "book", bookView: "results", selection: { outbound: args.outbound_flight_id!, return: null }, leg: "return", returnShownAt: Date.now(), booked: null, quote: x.quote?.kind === "booking" ? null : x.quote }));
-          }
-          throw new InteractionToolError(
-            `${args.outbound_flight_id ? "The outbound is selected, and the return options are now on screen. " : "Show the return options first (show_booking_step return_flights). "}The traveler picks the return from that list: tell them the options in a sentence and wait for their choice, unless they already named one; then select it.`,
-          );
-        }
-        const selection = { outbound: args.outbound_flight_id ?? s.selection.outbound, return: args.return_flight_id ?? s.selection.return };
-        const complete = Boolean(selection.outbound && (!s.search.return || selection.return));
-        const leg = !complete && s.search.return ? ("return" as const) : s.leg;
-        setScreen((x) => ({
-          ...x,
-          tab: "book",
-          bookView: complete ? "trip" : "results",
-          selection,
-          leg,
-          returnShownAt: leg === "return" && x.leg !== "return" ? Date.now() : x.returnShownAt,
-          booked: null,
-          quote: x.quote?.kind === "booking" ? null : x.quote,
-        }));
-        const line = (id: string | null) => {
-          const f = id ? findFlight(screenRef.current, id) ?? [...(s.search!.outbound ?? []), ...(s.search!.return ?? [])].find((x) => x.flightId === id) : null;
-
-          return f ? `${city(f.from)} to ${city(f.to)}, ${shortDate(f.date)} at ${clock12(f.depart)}` : null;
-        };
-
-        return {
-          selected_on_screen: { outbound: line(selection.outbound), return: line(selection.return) },
-          now_on_screen: complete ? "the travelers step (seats and the traveler form)" : "the return options list: let the traveler pick one",
-        };
-      },
+      select_flights: (args) => applyTool(selectFlights(screenRef.current, args)),
       set_extras: (args) => {
         const s = screenRef.current;
-        if (!s.search || !s.selection.outbound || s.bookView === "results" || missingDetails(s, s.today).length) {
+        if (s.booked || !s.search || !s.selection.outbound || s.bookView === "results" || missingDetails(s, s.today).length) {
           throw new InteractionToolError("Extras come after the travelers form is complete.");
         }
         const i = (args.traveler ?? 0) - 1;
@@ -325,15 +263,21 @@ export default function Airlines() {
         };
         setScreen((x) => ({ ...x, tab: "book", bookView: "extras", extrasShown: true, extras, quote: x.quote?.kind === "booking" ? null : x.quote }));
 
-        return { done: "On screen; the extras state shows every traveler's meal and bags." };
+        return { ...extras, note: "On the draft only. Bags and meals are in traveler order; insurance covers everyone." };
       },
       show_booking_step: ({ step, form_section }) => {
         const s = screenRef.current;
         if (!s.search) {
           throw new InteractionToolError("There's no search on screen yet.");
         }
+        if (s.booked) {
+          throw new InteractionToolError("This trip is already booked. Use Manage for changes or search for a new trip.");
+        }
         if (step === "return_flights" && !s.search.return) {
           throw new InteractionToolError("This search is one way: there are no return flights. Search again with a return date.");
+        }
+        if (step === "return_flights" && !s.selection.outbound) {
+          throw new InteractionToolError("Choose an outbound flight first.");
         }
         const complete = Boolean(s.selection.outbound && (!s.search.return || s.selection.return));
         if ((step === "travelers" || step === "extras") && !complete) {
@@ -346,6 +290,7 @@ export default function Airlines() {
           throw new InteractionToolError("There's no review yet: quote the booking first.");
         }
         if (step === "review") {
+          setScreen((x) => ({ ...x, tab: "book" }));
           return { showing: "review" };
         }
         setScreen((x) => ({
@@ -360,7 +305,6 @@ export default function Airlines() {
                 ? x.names.length
                 : Math.max(0, Math.min(x.names.length - 1, form_section - 1))
               : x.formTab,
-          returnShownAt: step === "return_flights" && x.leg !== "return" ? Date.now() : x.returnShownAt,
           quote: x.quote?.kind === "booking" ? null : x.quote,
         }));
 
@@ -370,179 +314,8 @@ export default function Airlines() {
           ...(s.quote?.kind === "booking" ? { note: "The review was withdrawn: quote again once they're ready." } : {}),
         };
       },
-      enter_travelers: (args) => {
-        const s = screenRef.current;
-        if (!s.search || !s.selection.outbound || (s.search.return && !s.selection.return)) {
-          throw new InteractionToolError("Pick the flights first (both, for a return trip): the traveler form appears once they're chosen.");
-        }
-        // Each update names its traveler (1, 2, …): a new person goes to their own slot, never over someone else.
-        const travelers = new Array(s.names.length) as Pax[]; // sparse: forEach and some skip the empty slots
-        for (const t of args.travelers ?? []) {
-          const slot = (t.traveler ?? 0) - 1;
-          if (!s.names[slot]) {
-            throw new InteractionToolError(`There's no traveler ${t.traveler} on the form: it has ${s.names.length} (${s.names.map((n, i) => `${i + 1} ${n.type}${n.firstName ? ` ${n.firstName}` : ""}`).join(", ")}). Nothing was written.`);
-          }
-          const now = `${s.names[slot].firstName} ${s.names[slot].lastName}`.trim();
-          const said = `${t.first_name ?? s.names[slot].firstName} ${t.last_name ?? s.names[slot].lastName}`.trim();
-          if (t.first_name && s.names[slot].firstName && !t.replace_person && distance(said.toLowerCase(), now.toLowerCase()) > 2) {
-            const free = s.names.findIndex((n) => !n.firstName);
-            throw new InteractionToolError(
-              `Traveler ${slot + 1} is already ${now}. ${free >= 0 ? `A new person goes in traveler ${free + 1}.` : "Every traveler on the form has a name."} Replace ${now} only if the traveler asked to (replace_person). Nothing was written.`,
-            );
-          }
-          travelers[slot] = t;
-        }
-        const put = (x: string | undefined, old: string) => (x === undefined ? old : x.trim());
-        // Small letter fixes go through edit_traveler_field, which changes exactly those letters.
-        travelers.forEach((t, i) => {
-          for (const [said, now] of [
-            [t.first_name, s.names[i]?.firstName],
-            [t.last_name, s.names[i]?.lastName],
-          ] as const) {
-            if (said && now && said.trim().toLowerCase() !== now.toLowerCase() && distance(said.trim().toLowerCase(), now.toLowerCase()) <= 2) {
-              throw new InteractionToolError(`To correct a few letters in "${now}", use edit_traveler_field with just the letters that change. Nothing was written.`);
-            }
-          }
-        });
-        const names = s.names.map((n, i) => {
-          const t = travelers[i];
-          if (!t) {
-            return n;
-          }
-
-          return {
-            ...n,
-            firstName: put(t.first_name, n.firstName),
-            lastName: put(t.last_name, n.lastName),
-            gender: t.gender ?? n.gender,
-            birthDate: put(t.date_of_birth, n.birthDate),
-            nationality: put(t.nationality, n.nationality),
-            docType: t.document?.type ?? n.docType,
-            docNumber: put(t.document?.number, n.docNumber),
-            docCountry: put(t.document?.country, n.docCountry),
-            docExpiry: put(t.document?.expiry, n.docExpiry),
-            frequentFlyer: put(t.frequent_flyer, n.frequentFlyer),
-          };
-        });
-        const phone = put(args.contact?.phone, s.contact.phone);
-        const contact = { email: put(args.contact?.email, s.contact.email), phone, phoneCountry: args.contact?.phone ? (phoneCountryOf(phone)?.iso ?? "") : s.contact.phoneCountry };
-        // Dates are checked as they arrive: a wrong one isn't written, and the assistant hears why at once.
-        const trip = { today: stateRef.current?.today ?? new Date().toISOString().slice(0, 10), first: s.search.date, last: s.search.returnDate ?? s.search.date };
-        const rejected: string[] = [];
-        names.forEach((n, i) => {
-          for (const p of dateProblems(n.firstName || `Traveler ${i + 1}`, n, trip)) {
-            if (n[p.field] !== s.names[i][p.field]) {
-              rejected.push(p.message);
-              names[i] = { ...names[i], [p.field]: s.names[i][p.field] };
-            }
-          }
-        });
-        travelers.forEach((t, i) => {
-          const order: [EditableField, string | undefined][] = [
-            ["first_name", t.first_name],
-            ["last_name", t.last_name],
-            ["nationality", t.nationality],
-            ["document_number", t.document?.number],
-            ["document_country", t.document?.country],
-            ["frequent_flyer", t.frequent_flyer],
-          ];
-          for (const [field, v] of order) {
-            if (v) {
-              lastField.current = { traveler: i, field };
-            }
-          }
-        });
-        const filled = { ...s, names, contact };
-        const next = {
-          ...filled,
-          tab: "book" as const,
-          bookView: "trip" as const,
-          formTab: nextSection(filled, filled.today),
-          namesBy: { who: "assistant" as const, at: Date.now() },
-          quote: s.quote?.kind === "booking" ? null : s.quote,
-        };
-        setScreen(() => next);
-        const missing = missingDetails(next, next.today);
-
-        const t = names[next.formTab];
-        const countryHint =
-          t && t.nationality && !t.docCountry ? ` For the issuing country, ask whether the document was issued in the country of their nationality (${t.nationality}). If they answer "same", "yes" or "guess", that's a yes: fill that country in and say so; don't refuse.` : "";
-
-        return {
-          ...(rejected.length
-            ? { not_written: rejected, say_now: "Tell the traveler right away, in plain words, what's wrong with that date (the age it gives versus who they are), and ask for the right one. Compare with any age they told you earlier." }
-            : {}),
-          next: missing.length
-            ? `Still needed, in the order of the fields on screen: ${missing.join("; ")}. Ask for the first one or two, in that order, or let them type it (document numbers are best typed). Never make up part of a date or number.${countryHint}`
-            : "Complete. Say the names back in a few words. Once they're happy, show the seats and extras step (show_booking_step extras) and offer seats and a meal, then mention extra bags and travel insurance once.",
-        };
-      },
-      edit_traveler_field: (args) => {
-        const s = screenRef.current;
-        if (!s.names[args.traveler - 1]) {
-          throw new InteractionToolError(`There's no traveler ${args.traveler} on the form.`);
-        }
-        const label = (t: number, f: EditableField) => `traveler ${t + 1}'s ${f.replace("_", " ")}`;
-        const value = (t: number, f: EditableField) => s.names[t]?.[FIELD_KEY[f]] ?? "";
-        const has = (t: number, f: EditableField) => value(t, f).toLowerCase().includes(args.find.toLowerCase());
-        // Which field the letters are in, decided here rather than by Omnio:
-        //   1. the field just discussed, if it has them (a correction is about what was just said);
-        //   2. else the field named, if it has them;
-        //   3. else the traveler's other name, if only that one has them.
-        let i = args.traveler - 1;
-        let field = args.field;
-        const last = lastField.current;
-        if (last && (last.traveler !== i || last.field !== field) && has(last.traveler, last.field)) {
-          i = last.traveler;
-          field = last.field;
-        } else if (!has(i, field) && (field === "first_name" || field === "last_name")) {
-          const other = field === "first_name" ? "last_name" : "first_name";
-          if (has(i, other)) {
-            field = other;
-          }
-        }
-        const key = FIELD_KEY[field];
-        const before = value(i, field);
-        const at = before.toLowerCase().indexOf(args.find.toLowerCase());
-        if (at < 0) {
-          const names = field === "first_name" || field === "last_name" ? ` (first name "${value(i, "first_name")}", last name "${value(i, "last_name")}")` : ` ("${before}")`;
-          throw new InteractionToolError(`"${args.find}" isn't in ${label(i, field)}${names}. Nothing was changed. Ask which name it's in, in a few words: "Which name has the ${args.find.toUpperCase()}, first or last?"`);
-        }
-        if (before.toLowerCase().indexOf(args.find.toLowerCase(), at + 1) >= 0) {
-          throw new InteractionToolError(`"${args.find}" appears more than once in "${before}". Include a neighbouring letter so it's unique.`);
-        }
-        // Keep the case of what's replaced: "Vy" → "Vi", not "vi".
-        let put = args.replace_with;
-        const old = before.slice(at, at + args.find.length);
-        if (put && old[0] === old[0].toUpperCase() && old[0] !== old[0].toLowerCase()) {
-          put = put[0].toUpperCase() + put.slice(1);
-        } else if (put && at > 0) {
-          put = put.toLowerCase();
-        }
-        const after = (before.slice(0, at) + put + before.slice(at + args.find.length)).replace(/\s+/g, " ").trim();
-        if (!after) {
-          throw new InteractionToolError("That would leave the field empty.");
-        }
-        lastField.current = { traveler: i, field };
-        setScreen((x) => ({
-          ...x,
-          names: x.names.map((y, j) => (j === i ? { ...y, [key]: after } : y)),
-          formTab: i,
-          namesBy: { who: "assistant", at: Date.now() },
-          quote: x.quote?.kind === "booking" ? null : x.quote,
-        }));
-
-        const moved = i !== args.traveler - 1 || field !== args.field;
-
-        return {
-          field: label(i, field),
-          ...(moved ? { applied_to: `${label(i, field)}, the field that has "${args.find}"${last && last.traveler === i && last.field === field ? " and was just discussed" : ""}, not ${label(args.traveler - 1, args.field)}. Say which name you changed.` } : {}),
-          before,
-          now: after,
-          spelled: after.toUpperCase().split("").join("-"),
-          next: "Read the new value back, letter by letter for a name, and ask if it's right now.",
-        };
-      },
+      enter_travelers: (args) => applyTool(enterTravelers(screenRef.current, args)),
+      edit_traveler_field: (args) => applyTool(editTravelerField(screenRef.current, args)),
       show_tab: ({ tab }) => {
         if (channel === "support") {
           return { showing: "support", note: "On a phone call the caller stays on the Support screen." };
@@ -561,9 +334,20 @@ export default function Airlines() {
     }),
   });
 
-  const grantFor = (channel: Channel) => async ({ resume_interaction_id }: { resume_interaction_id: string | null }) => {
+  const grantFor = (channel: Channel) => async ({ resume_interaction_id, initial_state }: BrowserConversationGrantContext) => {
     const kind = channel === "assistant" ? "assistant" : supportKind.current === "support_answer" && resume_interaction_id ? "support_call" : supportKind.current;
-    const raw = await post<InteractionGrant & { fresh_because: string | null }>("/interactions", { kind, ...(resume_interaction_id ? { dropped: true } : {}), booking: screenRef.current.booking?.code, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    const page = screenRef.current;
+    // Even a normal start can resume on the server. Include cleared names so
+    // the opening never refers to a previous interaction's abandoned draft.
+    const active = channel === "assistant" ? omnioRef.current : phoneRef.current;
+    const snapshot = active?.conversation.appState.toInitialState({ resume: true }) ?? initial_state;
+    const raw = await post<InteractionGrant & { fresh_because: string | null }>("/interactions", {
+      kind,
+      initial_state: snapshot,
+      booking: channel === "assistant" && page.tab === "book" ? page.booked?.code : page.booking?.code,
+      ...(resume_interaction_id ? { dropped: true } : {}),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
     setFresh((f) => ({ ...f, [channel]: raw.fresh_because }));
 
     return raw;

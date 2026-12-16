@@ -15,7 +15,12 @@
 .sg-view {
   position: absolute;
   inset: 0;
-  cursor: none; /* the HUD draws the gaze reticle */
+}
+
+/* The HUD draws the gaze reticle in its place: only while the HUD is up and nothing outside the view needs a click
+   (the browser asking for the microphone). */
+.sg-view.is-gaze {
+  cursor: none;
 }
 
 .sg-view canvas {

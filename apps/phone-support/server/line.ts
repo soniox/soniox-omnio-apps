@@ -203,7 +203,16 @@ export async function registerLine(app: FastifyInstance, service: SupportService
               ready: (message) => {
                 ready = true;
                 setup.onConnected(message.interaction_id);
-                send({ ...message, input_format: "pcm_s16le", input_sample_rate: RATE, input_num_channels: 1, output_sample_rate: RATE, output_format: "pcm_s16le" });
+                send({
+                  ...message,
+                  input_format: "pcm_s16le",
+                  input_sample_rate: RATE,
+                  input_num_channels: 1,
+                  output_sample_rate: RATE,
+                  output_format: "pcm_s16le",
+                  // For the DebugPanel: the handset's grant is the gateway's, so the interaction's details (a resume among them) come here.
+                  details: grant.details,
+                });
               },
               agent_output_audio: (audio, message) => {
                 if (ready) {
