@@ -9,7 +9,7 @@ export { OmnioDebugPanel as DebugPanel, type OmnioTarget } from "./debug-panel.t
 export { AppHeader, setBarDebugSlot, setBarSlot } from "./header.tsx";
 export { DesktopOnly } from "./desktop-only.tsx";
 export { ShowcaseLoader } from "./loader.tsx";
-export { setDocsUrl, setShowcaseDebug, showcaseDebug } from "./showcase-env.ts";
+export { setDocsUrl } from "./showcase-env.ts";
 export { fetchGrant, resumeFields, showcaseGrant, showcaseMicrophone, showcaseOptions, toolRunBy } from "./grant.ts";
 export { exportTranscript } from "./recording.ts";
 export { trackGoal, trackProgress, useConversationTracking } from "./analytics.ts";

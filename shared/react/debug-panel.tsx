@@ -15,7 +15,6 @@ import { showcaseGrant } from "./grant.ts";
 import { useBarDebugSlot } from "./header.tsx";
 import { AudioView } from "./debug-audio.tsx";
 import { conversationDetails, exportTranscript, Recorder } from "./recording.ts";
-import { showcaseDebug } from "./showcase-env.ts";
 import type { InteractionGrant } from "../protocol.ts";
 
 /** A conversation: the return of `useConversation`, or its `BrowserConversation`. */
@@ -457,8 +456,7 @@ function useMicRows(interaction: BrowserConversation): Record<string, string> {
  * need its log).
  */
 export function OmnioDebugPanel({ omnio }: { omnio: OmnioTarget }) {
-  // Only on the local and dev deployments: elsewhere there is no panel, and no log for it.
-  return showcaseDebug() ? <DebugPanelShown omnio={omnio} /> : null;
+  return <DebugPanelShown omnio={omnio} />;
 }
 
 function DebugPanelShown({ omnio }: { omnio: OmnioTarget }) {

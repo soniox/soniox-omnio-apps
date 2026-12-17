@@ -7,3 +7,4 @@ dist
 *.sqlite
 *.sqlite-*
 .DS_Store
+public_builds

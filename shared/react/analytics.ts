@@ -1,53 +1,21 @@
-// Usage events, sent to PostHog where the deployment has a project key (`POSTHOG_KEY`, read
-// from /api/apps by web/main.tsx). Without a key every function here does nothing, and the
-// PostHog library is never loaded: an app runs the same either way.
-//
-// Each app reports the one thing only it knows, that the visitor reached its goal, with
-// `trackGoal`, and passes its conversation to `useConversationTracking`. The showcase
-// itself reports which app was opened, and the DebugPanel which of its tabs are looked at.
+// Usage events. Each app reports the one thing only it knows, that the visitor reached its
+// goal, with `trackGoal`, and passes its conversation to `useConversationTracking`. The
+// showcase itself reports which app was opened, and the DebugPanel which of its tabs are
+// looked at. Nothing receives them here: every function in this file does nothing unless a
+// sender is set, so an app runs the same either way.
 import type { ConversationEndInfo, ConversationLogEntry } from "@soniox/client";
 import type { UseConversationReturn } from "@soniox/react";
-import type { PostHog } from "posthog-js";
 import { useEffect } from "react";
 import { toolRunBy } from "./grant.ts";
 import { currentApp } from "./showcase-env.ts";
 
-let client: Promise<PostHog | null> = Promise.resolve(null);
+/** Sends one event; `leaving`: the page is going away, so a request might not outlive it. */
+export type UsageSender = (event: string, properties: Record<string, unknown>, leaving: boolean) => void;
 
-/** Starts sending events, with the deployment's key, or not at all without one. Before any app renders. */
-export function startAnalytics(config: { key: string; host: string } | null): void {
-  if (!config) return;
-  client = import("posthog-js")
-    .then(({ default: posthog }) => {
-      posthog.init(config.key, {
-        api_host: config.host,
-        defaults: "2026-01-30",
-        // Only the events below: no automatic page views, clicks, recordings, surveys or flags.
-        autocapture: false,
-        capture_pageview: false,
-        capture_pageleave: false,
-        rageclick: false,
-        capture_heatmaps: false,
-        capture_dead_clicks: false,
-        capture_performance: false,
-        disable_session_recording: true,
-        disable_surveys: true,
-        disable_scroll_properties: true,
-        advanced_disable_feature_flags: true,
-        advanced_disable_toolbar_metrics: true,
-      });
-      posthog.register({ source: "showcase" });
-      return posthog;
-    })
-    .catch(() => null);
-}
+let sender: UsageSender | null = null;
 
-/** Whether events are sent: the cookie notice shows only then. */
-export const analyticsOn = (): Promise<boolean> => client.then(Boolean);
-
-/** `sendBeacon` for an event sent as the page goes away, which a request might not outlive. */
 function track(event: string, properties: Record<string, unknown> = {}, leaving = false): void {
-  void client.then((posthog) => posthog?.capture(event, { app: currentApp(), ...properties }, leaving ? { transport: "sendBeacon" } : undefined));
+  sender?.(event, { app: currentApp(), ...properties }, leaving);
 }
 
 /** The interactions connected now, the latest last: a goal reached meanwhile belongs to the latest. */

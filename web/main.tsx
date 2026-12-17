@@ -2,8 +2,7 @@
 // `apps/<path>/web/index.tsx` default-exports a React component. Every page has
 // the bar at the bottom (bar.tsx), and every page load starts over: nothing an app
 // kept, in this browser or on the backend, outlives a reload, but for what it
-// keeps in localStorage on purpose, for the visitor (keys `sx-keep...`: saved games), and
-// the usage analytics' own (keys `ph_...`), which tell a returning visitor.
+// keeps in localStorage on purpose, for the visitor (keys `sx-keep...`: saved games).
 import {
   type ComponentType,
   lazy,
@@ -14,12 +13,11 @@ import {
   useMemo,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { setDocsUrl, setShowcaseDebug, ShowcaseLoader } from "../shared/react/index.tsx";
-import { startAnalytics, trackAppOpened } from "../shared/react/analytics.ts";
+import { setDocsUrl, ShowcaseLoader } from "../shared/react/index.tsx";
+import { trackAppOpened } from "../shared/react/analytics.ts";
 import finished from "../apps.json";
 import { type AppEntry, AppCard } from "./apps.tsx";
 import { Bar } from "./bar.tsx";
-import { CookieNotice } from "./cookie-notice.tsx";
 import "./launcher.css";
 
 // The apps' frontends, each loaded when it is opened.
@@ -30,30 +28,22 @@ const frontends = import.meta.glob<{ default: ComponentType }>([
 type Status = {
   /** The apps. */
   apps: AppEntry[];
-  /** The DebugPanel and its message log: on the local and dev deployments only. */
-  debug: boolean;
   /** The docs the DebugPanel links. */
   docs_url?: string;
-  /** Where usage events go, or null: none. */
-  analytics: { key: string; host: string } | null;
   /** Why an app can't run the way the showcase was started, by path. */
   unavailable: Record<string, string>;
 };
 
-/** How the showcase was started, which apps can't run that way, and whether to debug. */
+/** How the showcase was started, and which apps can't run that way. */
 async function loadStatus(): Promise<Status> {
   try {
     const d = (await (await fetch("/api/apps")).json()) as {
-      debug?: boolean;
       docs_url?: string;
-      analytics?: { key: string; host: string } | null;
       apps: (AppEntry & { unavailable: string | null })[];
     };
     return {
       apps: d.apps,
-      debug: d.debug === true,
       docs_url: d.docs_url,
-      analytics: d.analytics ?? null,
       unavailable: Object.fromEntries(
         d.apps.flatMap((a) => (a.unavailable ? [[a.path, a.unavailable]] : [])),
       ),
@@ -62,8 +52,6 @@ async function loadStatus(): Promise<Status> {
     // Without the backend nothing runs anyway: show the finished apps.
     return {
       apps: finished.apps as AppEntry[],
-      debug: false,
-      analytics: null,
       unavailable: {},
     };
   }
@@ -71,14 +59,14 @@ async function loadStatus(): Promise<Status> {
 
 /**
  * Start over: forget what apps kept in this browser (the DebugPanel's own
- * choices, the keys `sx-keep...` and the analytics' `ph_...` aside), and get a new visitor id from the backend, which deletes the
+ * choices and the keys `sx-keep...` aside), and get a new visitor id from the backend, which deletes the
  * old one's sandbox in every app. Before any app renders, so none reads the old.
  */
 async function startOver(): Promise<void> {
   try {
     sessionStorage.clear();
     for (const key of Object.keys(localStorage))
-      if (!key.startsWith("sx-debug") && !key.startsWith("sx-keep") && !key.startsWith("ph_"))
+      if (!key.startsWith("sx-debug") && !key.startsWith("sx-keep"))
         localStorage.removeItem(key);
   } catch {
     // Storage blocked: nothing kept there either.
@@ -185,7 +173,6 @@ function Root({ status }: { status: Status }) {
         current={entry}
         unavailable={status.unavailable}
       />
-      <CookieNotice />
     </>
   );
 }
@@ -208,9 +195,7 @@ function AppFrame({
 window.addEventListener("pageshow", (e) => e.persisted && location.reload());
 
 void Promise.all([loadStatus(), startOver()]).then(([status]) => {
-  setShowcaseDebug(status.debug);
   if (status.docs_url) setDocsUrl(status.docs_url);
-  startAnalytics(status.analytics);
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <Root status={status} />

@@ -7,7 +7,7 @@ import cookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
 import websocket from "@fastify/websocket";
 import Fastify from "fastify";
-import { analytics, deployment, docsUrl, registerErrorHandler, registerVisitor } from "../shared/server/index.ts";
+import { docsUrl, registerErrorHandler, registerVisitor } from "../shared/server/index.ts";
 
 const root = join(import.meta.dirname, "..");
 if (existsSync(join(root, ".env"))) process.loadEnvFile(join(root, ".env"));
@@ -46,12 +46,7 @@ registerVisitor(app);
 registerErrorHandler(app);
 
 app.get("/api/apps", async () => ({
-  env: deployment(),
-  // The DebugPanel and the message log it reads: only where the showcase is developed.
-  debug: deployment() !== "prod",
   docs_url: docsUrl(),
-  // Where the browser sends usage events, or null: none.
-  analytics: analytics(),
   apps: apps.map(({ folder: _folder, ...entry }) => entry),
 }));
 
@@ -77,5 +72,5 @@ if (process.env.NODE_ENV === "production" && existsSync(dist)) {
 const WITHOUT_KEY = "SONIOX_API_KEY is not set: starting a conversation will fail.";
 const port = Number(process.env.PORT ?? 8787);
 await app.listen({ port, host: process.env.HOST ?? "127.0.0.1" });
-console.log(`backend listening on http://127.0.0.1:${port} (${deployment()})`);
+console.log(`backend listening on http://127.0.0.1:${port}`);
 if (!process.env.SONIOX_API_KEY) console.warn(WITHOUT_KEY);

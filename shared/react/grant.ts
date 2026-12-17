@@ -5,7 +5,6 @@ import type { BrowserConversation, BrowserConversationGrantContext, BrowserConve
 import type { UseConversationReturn } from "@soniox/react";
 import type { AudioChoice, AudioSettings, InteractionGrant } from "../protocol.ts";
 import { runByOf, type RunBy } from "./debug-feed.ts";
-import { showcaseDebug } from "./showcase-env.ts";
 
 /**
  * POST to the app's endpoint that creates (or resumes) the interaction, and return
@@ -79,21 +78,19 @@ export const showcaseMicrophone: Exclude<BrowserConversationMicrophone, boolean>
   };
 };
 
+/** Entries the message log keeps: about an hour of conversation with Omnio's audio chunks. */
+const LOG_LIMIT = 20000;
+
 /**
  * What every app passes to `useConversation` for the DebugPanel:
  * `useConversation<InteractionGrant>({ ...showcaseOptions, getGrant, toolHandlers: tools })`. The visitor's
- * microphone settings, and the message log for the Raw messages tab, kept only
- * where the DebugPanel shows (local and dev, `showcaseDebug()`): read when spread.
+ * microphone settings, and the message log for the Timeline and Raw messages tabs.
  * The log keeps `agent_output_audio` too, without the audio, so that an export
  * shows when each chunk of Omnio's speech arrived; there are a few a second
  * while Omnio speaks, hence the larger limit.
  */
 export const showcaseOptions = {
   microphone: showcaseMicrophone,
-  get log(): false | { audio: true; limit: number } {
-    return showcaseDebug() && { audio: true, limit: LOG_LIMIT };
-  },
+  log: { audio: true, limit: LOG_LIMIT } as const,
 };
 
-/** Entries the message log keeps: about an hour of conversation with Omnio's audio chunks. */
-const LOG_LIMIT = 20000;

@@ -37,27 +37,10 @@ export type DebugChoice = {
   other: (name: string) => string | undefined;
 };
 
-/**
- * Where the showcase runs: `SHOWCASE_ENV` (`local`, `dev` or `prod`), else `local`.
- * The DebugPanel and its message log are only on in `local` and `dev`.
- */
-export function deployment(): "local" | "dev" | "prod" {
-  const env = process.env.SHOWCASE_ENV?.trim().toLowerCase();
-  if (env === "local" || env === "dev" || env === "prod") return env;
-  return "local";
-}
 
 /** The docs the DebugPanel links: `DOCS_URL`, else the public ones. Without a trailing slash; a bare host gets `https://`. */
 export const docsUrl = (): string => webAddress(process.env.DOCS_URL || "https://docs.soniox.com");
 
-/**
- * Where the browser sends usage events: PostHog with `POSTHOG_KEY` (a project API key, which
- * is public), at `POSTHOG_HOST` (default PostHog's US cloud). Null without a key: no analytics.
- */
-export function analytics(): { key: string; host: string } | null {
-  const key = process.env.POSTHOG_KEY?.trim();
-  return key ? { key, host: webAddress(process.env.POSTHOG_HOST || "https://us.i.posthog.com") } : null;
-}
 
 function webAddress(address: string): string {
   const url = address.trim();
