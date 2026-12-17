@@ -343,12 +343,14 @@ function debugChoices(): DebugChoice {
 }
 
 /**
- * The visitor's microphone settings over the defaults. The browser's echo cancellation,
- * noise suppression and auto gain all rest off, so that Omnio hears the microphone as it
- * is; the visitor can turn each on in the DebugPanel.
+ * The visitor's microphone settings over the defaults. The browser's echo cancellation and
+ * auto gain rest on, so the agent doesn't hear itself over the speakers and a quiet microphone
+ * stays audible; noise suppression rests off, so Omnio hears the voice unfiltered. These are
+ * set here, not left to the SDK, whose own defaults differ. The visitor can flip each in the
+ * DebugPanel.
  */
 async function resolveAudio(choice: DebugChoice): Promise<AudioChoice> {
-  const defaults = { echo_cancellation: false, noise_suppression: false, auto_gain_control: false };
+  const defaults = { echo_cancellation: true, noise_suppression: false, auto_gain_control: true };
   return {
     settings: {
       echo_cancellation: choice.echoCancellation ?? defaults.echo_cancellation,

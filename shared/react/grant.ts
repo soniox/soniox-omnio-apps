@@ -48,17 +48,18 @@ export function toolRunBy(target: Pick<UseConversationReturn<InteractionGrant>, 
 
 // ── The microphone ───────────────────────────────────────────────────────────
 
-/** The browser processing asked for when the backend's audio settings can't be read: none of it. */
+/** The browser processing asked for when the backend's audio settings can't be read: the backend's defaults. */
 const FALLBACK_AUDIO: AudioSettings = {
-  echo_cancellation: false,
+  echo_cancellation: true,
   noise_suppression: false,
-  auto_gain_control: false,
+  auto_gain_control: true,
 };
 
 /**
  * The `microphone` option of `useConversation`: asks the browser for the echo
  * cancellation, noise suppression and auto gain this visitor picked in the
- * DebugPanel's Settings tab (GET /api/_showcase/audio), all off if they can't be read.
+ * DebugPanel's Settings tab (GET /api/_showcase/audio), or the defaults (echo cancellation
+ * and auto gain on, noise suppression off) if they can't be read.
  * Chrome's `voiceIsolation` constraint is always asked off.
  */
 export const showcaseMicrophone: Exclude<BrowserConversationMicrophone, boolean> = async () => {
