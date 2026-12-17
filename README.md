@@ -45,9 +45,7 @@ npm run dev
 
 `npm run dev` starts the Node backend (port 8787, override with `PORT`) and the Vite frontend with hot reload (port 5173, override with `WEB_PORT`), and stops both when you stop it (Ctrl+C).
 
-To run without live reload, on one port: `npm run serve`. It builds the frontend once, then the backend serves the page, the API and the WebSockets at http://localhost:8787, so forwarding that one port is enough to use it from another machine. After a code change, stop it and run it again.
-
-To serve everything from one port as a deployment would: `npm run build && npm start`, then open http://localhost:8787.
+To run without live reload, on one port as a deployment would: `npm run build && npm start`, then open http://localhost:8787. The backend serves the page, the API and the WebSockets there, so forwarding that one port is enough to use it from another machine. After a code change, build and start again.
 
 `npm run typecheck` type-checks the backend, the frontend and all apps.
 
